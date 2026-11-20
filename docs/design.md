@@ -26,7 +26,7 @@ with three tiers whose labels are never mixed:
 |---|---|---|---|
 | 1. Mathematical reference | `mxp_dot_exact` | exact sum of all products (and an optional addend), rounded once | correctly rounded result; **not** a hardware model |
 | 2. Configurable arithmetic | `mxp_dot_datapath` + `mxp_datapath` | a parameterized datapath; v0.1 implements fused groups of `group` products added to an accumulator with one rounding per group | exactly the documented parameterized semantics |
-| 3. Hardware model | `models/<accelerator>/` (none yet) | a tier-2 configuration (or extension) plus a validation record against RTL vectors | bit-equivalence within the validated scope only |
+| 3. Hardware model | `models/<accelerator>/` (MXDOTP so far) | a tier-2 configuration (or extension) plus a validation record against RTL vectors | bit-equivalence within the validated scope only |
 
 ## 2. Review of existing implementations
 
