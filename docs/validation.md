@@ -19,6 +19,7 @@ algorithm, and wherever possible also in implementation and language.
 | gfloat (`tests/data/block_gfloat.txt`) | independent Python implementation (Graphcore) | 360 MX blocks quantized with the OCP floor rule |
 | Python `fractions` (`tests/data/dot_fraction.txt`) | exact rationals; element values decoded by gfloat; the binary32 rounding is self-checked against NumPy on 200,000 doubles before any vector is written | 400 multi-block dots |
 | OCP / OFP8 spec tables (`test_format`, `test_block`) | hand-transcribed known answers | format tables, conversion rules, scale rules |
+| RTL simulation of cvfpu MXDOTP (`models/mxdotp/rtl`, `tests/data/mxdotp_rtl.txt`) | the hardware itself (`pulp` `35cb37e`) in Questa 2023.4; MXplore only generates the inputs and checks the outputs | `models/mxdotp`: 10,000,000 operations over all source formats, both accumulators and six rounding modes, 0 mismatches in results and flags; 4,000 vectors kept for regression ([details](../models/mxdotp/VALIDATION.md)) |
 | MXCore PyGolden (`tests/data/dot_mxcore_pygolden.txt`) | the MXCore team's bit-level Python model (fixed-point window anchored at 2^-34, self-checked against mpmath), pulp-platform/MXCore `gwaihir` `e8cf4ba`; different algorithm and implementation | 617 GEMM dot products: E5M2/E4M3/E3M2/E2M3/E2M1/INT8 × binary32/bfloat16 accumulators × hardware vector sizes 8/16/32, reproduced by tier 2 (see [below](#mxcore-golden-model)) |
 
 ## Results (2026-11-20)
@@ -30,6 +31,7 @@ algorithm, and wherever possible also in implementation and language.
 | `test_mpfr` | 368,400 | pass |
 | `test_dot` | 143,359 | pass |
 | `test_golden` | 44,995 | pass |
+| `test_mxdotp` | 12,012 (4,000 RTL vectors) | pass |
 | `test_block`, `test_format` | about 3,500 | pass |
 | `examples/*` | run as tests | pass |
 
@@ -62,6 +64,13 @@ The MXCore vectors need a checkout of pulp-platform/MXCore and a virtual environ
 ```sh
 .venv/bin/python -I tools/gen_mxcore_vectors.py <MXCore checkout> tests/data/dot_mxcore_pygolden.txt \
     --source "gwaihir e8cf4ba"
+```
+
+The MXDOTP RTL check needs Questa, CMake, a C++ compiler and network access to clone cvfpu; see
+[models/mxdotp/VALIDATION.md](../models/mxdotp/VALIDATION.md):
+
+```sh
+models/mxdotp/rtl/run.sh 1 1000000
 ```
 
 ## MXCore golden model

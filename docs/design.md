@@ -112,9 +112,9 @@ Precision defects found [V]:
   - Sources: cvfpu `feature/mxdotp` `d9855a0` and `pulp` `35cb37e`; arXiv:2505.13159 [V].
   - Per instruction: 8 FP8 products plus an FP32 accumulator, summed in a 95-bit fixed-point window anchored at 2^-34. The accumulator keeps 24 extra bits and a sticky bit. There is one rounding call, and the scales (code − 127) are added.
   - Exact zeros return +0 on the regular path.
-  - An accumulator-bypass path (alignment shift > 70) ignores the rounding direction, so only RNE is trustworthy.
+  - If the accumulator lies more than 70 bits above the window, the RTL returns it unchanged. That ignores the rounding direction, so only RNE is trustworthy.
   - The `pulp` branch adds FP6, FP4 and INT8 sources and a BF16 destination. INT8 products are placed at weight 1, without OCP's 2^-6 element scale.
-  - Hypothesis [U]: under RNE this equals tier 2 with `group = 8` and a binary32 accumulator, except for the signed-zero policy. The MXCore golden model, which uses the same window, confirms it (see below). It must still be validated against RTL simulation before it becomes a tier-3 model.
+  - Validated against RTL simulation of `pulp` `35cb37e` [V, [models/mxdotp](../models/mxdotp/VALIDATION.md)]. The model is tier 2 with `group` = the elements of one instruction, plus the RTL's shortcut, zero-sign and flag rules.
 - **MXCore** (`edf45a6`, ISVLSI 2026) [V]:
   - It uses MXDOTP with VectorSize 32.
   - MXFP4 scale pairs cover 64 elements, not OCP's 32.
@@ -307,7 +307,7 @@ optional with an exact default:
 
 | Parameter | Motivated by | Status |
 |---|---|---|
-| alignment reference and window (integer/fraction bits, extra alignment bits), handling of shifted-out bits (truncate, sticky, round-to-odd) | tensor cores [V]; MXDOTP window [V] | open |
+| alignment reference and window (integer/fraction bits, extra alignment bits), handling of shifted-out bits (truncate, sticky, round-to-odd) | tensor cores [V]; MXDOTP window [V] | open as a generic parameter; MXDOTP's window shortcut is modelled in `models/mxdotp` |
 | fused term count and grouping (late partial sums, odd/even grouping) | Khattak–Mikaitis [V]; MXDOTP 8, MXCore 32 [V] | `group` |
 | intermediate rounding of a group sum before accumulation | MANTA/MXITA INT→FP32 cast and exponent addition [V] | `round_groups`, `group_fmt`, `group_rounding`; rounds the scaled sum, which equals cast-then-scale when the cast is exact and the scale is a power of two |
 | scale application point (per product vs per block after rounding) | MANTA/MXITA exponent addition [V] | open: differs from the row above only when the cast is inexact and the scaled result is at or below the smallest normal |
@@ -321,17 +321,17 @@ optional with an exact default:
 |---|---|---|
 | 2 (v0.1, done) | formats, rounding core, E8M0 and other scales, MXINT8 and MXFP4 (all OCP formats), block quantization, tier-1 reference, minimal tier 2, C API, tests, examples | Met. 47.3M exhaustive oracle checks over 792 float and 108 integer formats; binary32/16 vs host FPU in 4 rounding modes; MPFR cross-check of wide-range dots; ml_dtypes/gfloat/exact-rational golden vectors; ASan/UBSan clean; GCC 8.5 / GCC 14.2 / Clang 17. See [validation.md](validation.md). |
 | 3a | tier-2 parameters of §7; decode tables and exact fast paths | Reproduce the published Khattak–Mikaitis configurations bit-exactly against vectors from their MATLAB models; fast paths differential-tested against the exact path; ≤ 5 ns/MAC for 8-bit formats. |
-| 3b | first PULP tier-3 model: MXDOTP (then MXCore) | Requires RTL-simulation vectors from the cvfpu MXDOTP testbench or MXCore PyGolden. 0 mismatches on ≥ 10^7 random plus directed vectors (specials, subnormals, cancellation, bypass path, all formats); scope documented in `models/mxdotp/VALIDATION.md`. |
+| 3b (MXDOTP done) | first PULP tier-3 model: MXDOTP (then MXCore) | Requires RTL-simulation vectors from the cvfpu MXDOTP testbench or MXCore PyGolden. 0 mismatches on ≥ 10^7 random plus directed vectors (specials, subnormals, cancellation, bypass path, all formats); scope documented in `models/mxdotp/VALIDATION.md`. |
 | 3c | MANTA (MXINT8) | **Partially specified** by its designer: integer block sum, then FP32 accumulation (§2.3). Open: INT8 weight, scale application and its edge cases, FP32 adder subnormals and zero sign, initial value, output format. Same exit criteria as 3b. |
 | 3d | new MXFloat accelerator | Same procedure as 3b once vectors are available. |
 | 4 | GVSoC integration | Example GVSoC component calling MXplore on encoded operands from simulated memory; CMake `find_package`/`FetchContent` integration; layout descriptors; C++ convenience header with cached format contexts; optional `vfdotpex`/ExSdotp tier-3 model to replace the chained emulation. |
 
 ## 9. Limitations and open decisions
 
-- **Hardware models:** none exist yet. MANTA is partially specified and needs answers to the
-  questions in §2.3 plus vectors. MXDOTP and MXCore are feasible from public RTL but need
-  simulation vectors. Tier 2 already reproduces the MXCore golden model, except for one zero-sign
-  case.
+- **Hardware models:** MXDOTP is validated against RTL simulation (`models/mxdotp`). MANTA is
+  partially specified and needs answers to the questions in §2.3 plus vectors. MXCore is feasible
+  from public RTL but needs simulation vectors. Tier 2 already reproduces the MXCore golden model,
+  except for one zero-sign case, which is MXDOTP's shortcut.
 - **OCP version:** defaults follow v1.0, with v1.1 behaviour where v1.0 is silent (Inf → NaN
   scale, scale underflow clamp). Please confirm, or choose v1.1 `expAdj` as the default scale
   rule.

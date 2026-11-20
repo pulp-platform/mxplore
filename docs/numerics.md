@@ -127,10 +127,11 @@ block sizes may differ between the operands (OCP MX §6.1).
 
 **Signed zero.** If the exact sum is zero and every term was a zero of the same sign, the result
 has that sign. Otherwise it is +0, or −0 when rounding `DOWN`, following IEEE 754 sum rules. An
-empty sum is +0. A nonzero sum that rounds to zero keeps its own sign. Hardware differs: MXDOTP
-returns +0 for exact zeros, which `zero_sign = POSITIVE` models. The MXCore golden model also
-leaves a zero accumulator unchanged when a block falls below its alignment window; that is not
-modelled yet.
+empty sum is +0. A nonzero sum that rounds to zero keeps its own sign. Hardware differs. MXDOTP
+returns +0 for exact zeros, even when rounding `DOWN`. It also returns the accumulator unchanged,
+including the sign of a zero accumulator, when the products lie far below it.
+[models/mxdotp](../models/mxdotp/VALIDATION.md) models both, and the MXCore golden model shares the
+shortcut.
 
 ## Divergences from other libraries
 
@@ -142,4 +143,4 @@ modelled yet.
 | MXINT8 −2.0 | never produced by `mxp_fmt_ocp_int8()`; use `mxp_format_int(8, -6, 1, MXP_INT_TWOS_COMPLEMENT, 0)` for the asymmetric variant | gfloat, pychop: produced |
 | Inf in a block | NaN scale | gfloat, pychop: scale 2^127 with saturation |
 | Default element rounding | nearest-even | microxcaling: ties away from zero |
-| Zero accumulator plus a block below 2^-185 (tier 2) | the sign of the rounded tiny sum | MXCore PyGolden: the accumulator is kept, including its sign |
+| Zero accumulator plus a block below 2^-185 (tier 2) | the sign of the rounded tiny sum | MXCore PyGolden and the MXDOTP RTL: the accumulator is kept, including its sign (modelled in `models/mxdotp`) |

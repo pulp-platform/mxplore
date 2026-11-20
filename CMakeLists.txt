@@ -14,6 +14,7 @@ option(MXPLORE_BUILD_TESTS "Build the MXplore tests" ${MXPLORE_TOP_LEVEL})
 option(MXPLORE_BUILD_EXAMPLES "Build the MXplore examples" ${MXPLORE_TOP_LEVEL})
 option(MXPLORE_WITH_MPFR "Build the MPFR cross-check test when MPFR is found" ON)
 option(MXPLORE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+option(MXPLORE_BUILD_MODELS "Build the validated hardware models" ON)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -59,6 +60,10 @@ install(FILES
   ${PROJECT_BINARY_DIR}/mxploreConfig.cmake
   ${PROJECT_BINARY_DIR}/mxploreConfigVersion.cmake
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/mxplore)
+
+if(MXPLORE_BUILD_MODELS)
+  add_subdirectory(models)
+endif()
 
 if(MXPLORE_BUILD_TESTS)
   enable_testing()
