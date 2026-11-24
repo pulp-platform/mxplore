@@ -19,6 +19,8 @@ mxplore_add_test(test_golden)
 if(MXPLORE_BUILD_MODELS)
   mxplore_add_test(test_mxdotp)
   target_link_libraries(test_mxdotp PRIVATE mxplore::models)
+  mxplore_add_test(test_manta)
+  target_link_libraries(test_manta PRIVATE mxplore::models)
 endif()
 
 if(NOT MSVC)

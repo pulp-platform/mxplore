@@ -1,7 +1,7 @@
 # Copyright 2026 ETH Zurich and University of Bologna.
 # SPDX-License-Identifier: Apache-2.0
 
-add_library(mxplore_models mxdotp/mxdotp.cpp)
+add_library(mxplore_models mxdotp/mxdotp.cpp manta/manta.cpp)
 add_library(mxplore::models ALIAS mxplore_models)
 target_include_directories(mxplore_models PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>)
 target_link_libraries(mxplore_models PUBLIC mxplore)

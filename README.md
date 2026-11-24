@@ -18,7 +18,7 @@ host floating-point rounding, environment or excess precision is involved.
 |---|---|---|
 | 1. Mathematical reference | `mxp_dot_exact` | exact sum, rounded once to the output format |
 | 2. Configurable arithmetic | `mxp_dot_datapath` | parameterized datapath: fused groups into an accumulator format, optionally rounded into a group format first, with denormals-are-zero and an always-+0 option |
-| 3. Hardware model | `models/` | a model of one accelerator, validated against its RTL: cvfpu MXDOTP |
+| 3. Hardware model | `models/` | a model of one accelerator, validated against its RTL: cvfpu MXDOTP, MANTA |
 
 The OCP specification leaves dot-product precision and order implementation-defined. Tier 1 is
 therefore a reference, not a claim about any hardware. See [docs/design.md](docs/design.md).
@@ -61,19 +61,20 @@ operands held in memory.
   - dequantization;
   - the tier-1 exact dot product and the tier-2 datapath, including per-group rounding and
     denormals-are-zero;
-  - the cvfpu MXDOTP hardware model ([models/mxdotp](models/mxdotp/VALIDATION.md)).
+  - hardware models of cvfpu MXDOTP ([models/mxdotp](models/mxdotp/VALIDATION.md)) and of the MANTA MXINT8
+    accelerator ([models/manta](models/manta/VALIDATION.md)).
 - **Verified:**
   - 94M exhaustive oracle checks over 900 formats;
   - host FPU and `_Float16` cross-checks;
   - MPFR cross-checks;
   - golden vectors from ml_dtypes, gfloat and exact rationals;
   - tier 2 reproduces the MXCore Python golden model (PyGolden), except for one zero-sign case;
-  - the MXDOTP model matches RTL simulation of cvfpu in every result and flag;
+  - the MXDOTP and MANTA models match RTL simulation in every result (MXDOTP also in every flag);
   - sanitizer-clean on GCC 8/14 and Clang 17.
 
   See [docs/validation.md](docs/validation.md).
 - **Not yet:**
-  - more hardware models (MANTA needs RTL or a specification; MXCore needs RTL vectors);
+  - more hardware models (MXCore needs RTL vectors);
   - alignment, truncation and fixed-point accumulator parameters;
   - a GVSoC component;
   - a C++ convenience layer.

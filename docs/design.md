@@ -26,7 +26,7 @@ with three tiers whose labels are never mixed:
 |---|---|---|---|
 | 1. Mathematical reference | `mxp_dot_exact` | exact sum of all products (and an optional addend), rounded once | correctly rounded result; **not** a hardware model |
 | 2. Configurable arithmetic | `mxp_dot_datapath` + `mxp_datapath` | a parameterized datapath; v0.1 implements fused groups of `group` products added to an accumulator with one rounding per group | exactly the documented parameterized semantics |
-| 3. Hardware model | `models/<accelerator>/` (MXDOTP so far) | a tier-2 configuration (or extension) plus a validation record against RTL vectors | bit-equivalence within the validated scope only |
+| 3. Hardware model | `models/<accelerator>/` (MXDOTP, MANTA) | a tier-2 configuration (or extension) plus a validation record against RTL vectors | bit-equivalence within the validated scope only |
 
 ## 2. Review of existing implementations
 
@@ -100,14 +100,13 @@ Precision defects found [V]:
   - Its designer confirmed (private communication, 2026-11-17) that each block is summed in
     integer and then converted to FP32, unlike MXCore's Kulisch-style accumulator, and that
     microxcaling's FP32 emulation was the designer's reference [V].
-  - For MXINT8 with k = 32, the block sum is at most 2^19 in magnitude, so the conversion is exact
-    if the integer accumulator has at least 21 bits. MANTA then likely equals tier 2 with
-    `group = 32` and a binary32 round-to-nearest-even accumulator [U]. Still open:
-    - the INT8 element weight (1 or 2^-6);
-    - the scale application and its overflow, underflow and NaN handling;
-    - the FP32 adder's subnormals and zero sign;
-    - the initial accumulator value and the output format.
-  - **Consequence: a MANTA model needs answers to those questions and RTL vectors to confirm them.**
+  - Resolved from the RTL and with its designer, and validated against RTL simulation [V,
+    [models/manta](../models/manta/VALIDATION.md)]:
+    - INT8 elements have weight 1, and each block is summed in a 21-bit register;
+    - the scales are added to the exponent, saturating at 2^128 and flushing below 2^-126;
+    - the FP32 accumulator rounds to nearest-even with saturation, flush-to-zero,
+      denormals-are-zero and +0;
+    - the output is BF16 or MXINT8.
 - **MXDOTP**
   - Sources: cvfpu `feature/mxdotp` `d9855a0` and `pulp` `35cb37e`; arXiv:2505.13159 [V].
   - Per instruction: 8 FP8 products plus an FP32 accumulator, summed in a 95-bit fixed-point window anchored at 2^-34. The accumulator keeps 24 extra bits and a sticky bit. There is one rounding call, and the scales (code − 127) are added.
@@ -311,7 +310,7 @@ optional with an exact default:
 | fused term count and grouping (late partial sums, odd/even grouping) | Khattak–Mikaitis [V]; MXDOTP 8, MXCore 32 [V] | `group` |
 | intermediate rounding of a group sum before accumulation | MANTA/MXITA INT→FP32 cast and exponent addition [V] | `round_groups`, `group_fmt`, `group_rounding`; rounds the scaled sum, which equals cast-then-scale when the cast is exact and the scale is a power of two |
 | scale application point (per product vs per block after rounding) | MANTA/MXITA exponent addition [V] | open: differs from the row above only when the cast is inexact and the scaled result is at or below the smallest normal |
-| fixed-point accumulator (width, wrap/saturate) | integer MX accelerators | open |
+| fixed-point accumulator (width, wrap/saturate) | integer MX accelerators | open as a generic parameter; MANTA's 21-bit register is modelled in `models/manta` |
 | input DAZ, output FTZ, NaN canonicalization, signed-zero policy (+0 always) | MXDOTP regular path returns +0 [V] | `daz`, `flush_subnormals`, `zero_sign`; NaN results are always the canonical NaN |
 | output requantization stage, including exponent-only two's-complement scales | MXCore output quantizer [V] | open |
 
@@ -322,16 +321,15 @@ optional with an exact default:
 | 2 (v0.1, done) | formats, rounding core, E8M0 and other scales, MXINT8 and MXFP4 (all OCP formats), block quantization, tier-1 reference, minimal tier 2, C API, tests, examples | Met. 47.3M exhaustive oracle checks over 792 float and 108 integer formats; binary32/16 vs host FPU in 4 rounding modes; MPFR cross-check of wide-range dots; ml_dtypes/gfloat/exact-rational golden vectors; ASan/UBSan clean; GCC 8.5 / GCC 14.2 / Clang 17. See [validation.md](validation.md). |
 | 3a | tier-2 parameters of §7; decode tables and exact fast paths | Reproduce the published Khattak–Mikaitis configurations bit-exactly against vectors from their MATLAB models; fast paths differential-tested against the exact path; ≤ 5 ns/MAC for 8-bit formats. |
 | 3b (MXDOTP done) | first PULP tier-3 model: MXDOTP (then MXCore) | Requires RTL-simulation vectors from the cvfpu MXDOTP testbench or MXCore PyGolden. 0 mismatches on ≥ 10^7 random plus directed vectors (specials, subnormals, cancellation, bypass path, all formats); scope documented in `models/mxdotp/VALIDATION.md`. |
-| 3c | MANTA (MXINT8) | **Partially specified** by its designer: integer block sum, then FP32 accumulation (§2.3). Open: INT8 weight, scale application and its edge cases, FP32 adder subnormals and zero sign, initial value, output format. Same exit criteria as 3b. |
+| 3c (MANTA done) | MANTA (MXINT8) | Validated against RTL simulation with its designer's testbench: 41,472 BF16 outputs and 912 MXINT8 blocks, 0 mismatches ([models/manta](../models/manta/VALIDATION.md)). That is fewer vectors than 3b's 10^7, since the accelerator testbench is slow. |
 | 3d | new MXFloat accelerator | Same procedure as 3b once vectors are available. |
 | 4 | GVSoC integration | Example GVSoC component calling MXplore on encoded operands from simulated memory; CMake `find_package`/`FetchContent` integration; layout descriptors; C++ convenience header with cached format contexts; optional `vfdotpex`/ExSdotp tier-3 model to replace the chained emulation. |
 
 ## 9. Limitations and open decisions
 
-- **Hardware models:** MXDOTP is validated against RTL simulation (`models/mxdotp`). MANTA is
-  partially specified and needs answers to the questions in §2.3 plus vectors. MXCore is feasible
-  from public RTL but needs simulation vectors. Tier 2 already reproduces the MXCore golden model,
-  except for one zero-sign case, which is MXDOTP's shortcut.
+- **Hardware models:** MXDOTP and MANTA are validated against RTL simulation (`models/mxdotp`,
+  `models/manta`). MXCore is feasible from public RTL but needs simulation vectors. Tier 2 already
+  reproduces the MXCore golden model, except for one zero-sign case, which is MXDOTP's shortcut.
 - **OCP version:** defaults follow v1.0, with v1.1 behaviour where v1.0 is silent (Inf → NaN
   scale, scale underflow clamp). Please confirm, or choose v1.1 `expAdj` as the default scale
   rule.
