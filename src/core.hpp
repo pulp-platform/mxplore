@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #ifndef MXPLORE_SRC_CORE_HPP
 #define MXPLORE_SRC_CORE_HPP
@@ -171,14 +174,12 @@ inline bool exceeds_max(const Info& in, uint64_t kept, int lsb) {
   return kept > (in.max_sig << (in.max_lsb - lsb));
 }
 
-inline uint64_t overflow_code(const Info& in, bool sign, uint64_t kept, const mxp_rounding& r,
-                              uint32_t& flags) {
+inline uint64_t overflow_code(const Info& in, bool sign, uint64_t kept, const mxp_rounding& r, uint32_t& flags) {
   flags |= MXP_FLAG_OVERFLOW;
   if (r.overflow == MXP_OVF_WRAP) return (sign ? 0 - kept : kept) & in.code_mask;
   flags |= MXP_FLAG_INEXACT;
-  const bool toward = r.overflow == MXP_OVF_SATURATE || r.mode == MXP_RND_TOWARD_ZERO ||
-                      r.mode == MXP_RND_ODD || (r.mode == MXP_RND_UP && sign) ||
-                      (r.mode == MXP_RND_DOWN && !sign);
+  const bool toward = r.overflow == MXP_OVF_SATURATE || r.mode == MXP_RND_TOWARD_ZERO || r.mode == MXP_RND_ODD ||
+                      (r.mode == MXP_RND_UP && sign) || (r.mode == MXP_RND_DOWN && !sign);
   if (!toward) {
     if (in.has_inf && (!sign || in.f.has_sign)) return in.inf_code | (sign ? in.sign_bit : 0);
     if (in.has_nan) return in.nan_code;
@@ -187,8 +188,7 @@ inline uint64_t overflow_code(const Info& in, bool sign, uint64_t kept, const mx
 }
 
 template <class Bits>
-uint64_t round_finite(const Info& in, bool sign, const Bits& b, const mxp_rounding& r,
-                      uint32_t& flags) {
+uint64_t round_finite(const Info& in, bool sign, const Bits& b, const mxp_rounding& r, uint32_t& flags) {
   const int top = b.top();
   const bool tiny = in.is_float && top < in.emin;
   uint64_t kept = 0;
@@ -209,12 +209,23 @@ uint64_t round_finite(const Info& in, bool sign, const Bits& b, const mxp_roundi
     inexact = guard || rest;
     bool inc = false;
     switch (r.mode) {
-      case MXP_RND_NEAREST_EVEN: inc = guard && (rest || (kept & 1)); break;
-      case MXP_RND_NEAREST_AWAY: inc = guard; break;
-      case MXP_RND_UP: inc = inexact && !sign; break;
-      case MXP_RND_DOWN: inc = inexact && sign; break;
-      case MXP_RND_ODD: kept |= inexact ? 1 : 0; break;
-      default: break;
+      case MXP_RND_NEAREST_EVEN:
+        inc = guard && (rest || (kept & 1));
+        break;
+      case MXP_RND_NEAREST_AWAY:
+        inc = guard;
+        break;
+      case MXP_RND_UP:
+        inc = inexact && !sign;
+        break;
+      case MXP_RND_DOWN:
+        inc = inexact && sign;
+        break;
+      case MXP_RND_ODD:
+        kept |= inexact ? 1 : 0;
+        break;
+      default:
+        break;
     }
     if (inc && ++kept == 0) huge = true;
     if (in.is_float && kept == (1ull << in.p)) {
@@ -231,8 +242,7 @@ uint64_t round_finite(const Info& in, bool sign, const Bits& b, const mxp_roundi
   return finite_code(in, sign, kept, lsb);
 }
 
-inline uint64_t round_special(const Info& in, mxp_class cls, bool sign, const mxp_rounding& r,
-                              uint32_t& flags) {
+inline uint64_t round_special(const Info& in, mxp_class cls, bool sign, const mxp_rounding& r, uint32_t& flags) {
   if (cls == MXP_CLASS_NAN) {
     if (in.has_nan) return in.nan_code;
     flags |= MXP_FLAG_INVALID;

@@ -1,4 +1,5 @@
-# Copyright 2026 ETH Zurich and University of Bologna.
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+#
 # SPDX-License-Identifier: Apache-2.0
 
 cmake_minimum_required(VERSION 3.16)

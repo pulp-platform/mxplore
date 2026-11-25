@@ -1,4 +1,5 @@
-# Copyright 2026 ETH Zurich and University of Bologna.
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+#
 # SPDX-License-Identifier: Apache-2.0
 
 foreach(example quantize dot_tiers custom_formats)

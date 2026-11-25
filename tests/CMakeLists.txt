@@ -1,4 +1,5 @@
-# Copyright 2026 ETH Zurich and University of Bologna.
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+#
 # SPDX-License-Identifier: Apache-2.0
 
 function(mxplore_add_test name)
@@ -11,6 +12,7 @@ function(mxplore_add_test name)
 endfunction()
 
 mxplore_add_test(test_format)
+target_compile_definitions(test_format PRIVATE MXP_PROJECT_VERSION="${PROJECT_VERSION}")
 mxplore_add_test(test_round_exhaustive)
 mxplore_add_test(test_host_fp)
 mxplore_add_test(test_block)

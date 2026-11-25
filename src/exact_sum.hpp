@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #ifndef MXPLORE_SRC_EXACT_SUM_HPP
 #define MXPLORE_SRC_EXACT_SUM_HPP
@@ -67,9 +70,15 @@ class ExactSum {
     int exp = 0;
     for (int k = 0; k < count; ++k) {
       switch (f[k].cls) {
-        case MXP_CLASS_NAN: nan = true; break;
-        case MXP_CLASS_INF: inf = true; break;
-        case MXP_CLASS_ZERO: zero = true; break;
+        case MXP_CLASS_NAN:
+          nan = true;
+          break;
+        case MXP_CLASS_INF:
+          inf = true;
+          break;
+        case MXP_CLASS_ZERO:
+          zero = true;
+          break;
         default:
           sig *= f[k].sig;
           exp += f[k].exp;

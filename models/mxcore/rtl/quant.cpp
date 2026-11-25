@@ -1,5 +1,9 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 #include <cstdint>
 #include <cstdio>
 #include <random>
@@ -28,12 +32,15 @@ uint32_t u(uint32_t n) { return std::uniform_int_distribution<uint32_t>(0, n - 1
 uint32_t value(int center) {
   const uint32_t sign = u(2) << 31;
   switch (u(20)) {
-    case 0: return sign;
-    case 1: return sign | u(1u << 23);
+    case 0:
+      return sign;
+    case 1:
+      return sign | u(1u << 23);
     case 2:
       if (u(4) == 0) return sign | 0x7F800000u | (u(2) ? u(1u << 23) : 0u);
       break;
-    default: break;
+    default:
+      break;
   }
   const int d = u(2) ? static_cast<int>(u(12)) : static_cast<int>(u(40));
   const int e = center - d < 1 ? 1 : (center - d > 254 ? 254 : center - d);
@@ -69,8 +76,8 @@ extern "C" int q_init(long long seed, long long blocks, long long max_print, con
 extern "C" int q_next(int* fp32, int* fmt, int* poison) {
   if (q->issued >= q->blocks) return 0;
   ++q->issued;
-  const int center = u(4) == 0 ? (u(2) ? 1 + static_cast<int>(u(20)) : 230 + static_cast<int>(u(25)))
-                               : 100 + static_cast<int>(u(60));
+  const int center =
+      u(4) == 0 ? (u(2) ? 1 + static_cast<int>(u(20)) : 230 + static_cast<int>(u(25))) : 100 + static_cast<int>(u(60));
   q->fmt = static_cast<int>(u(3));
   q->poison = u(4) == 0;
   for (int i = 0; i < 32; ++i) {
@@ -129,19 +136,20 @@ extern "C" void q_check(int scale, const int* e8, const int* e4, const int* b16)
       }
     }
   }
-  if (bad && q->printed++ < q->max_print) std::printf("MODEL %s block %llu differs\n", kFmt[fmt],
-                                                      static_cast<unsigned long long>(q->issued));
+  if (bad && q->printed++ < q->max_print)
+    std::printf("MODEL %s block %llu differs\n", kFmt[fmt], static_cast<unsigned long long>(q->issued));
 }
 
 extern "C" int q_report() {
   for (int f = 0; f < 3; ++f) {
-    std::printf("quant %s: %llu blocks, model element mismatches %llu, RTL vs exact OCP %llu of %llu finite elements (%llu with an FP32 subnormal input)\n",
-                kFmt[f], static_cast<unsigned long long>(q->blocks_fmt[f]),
-                static_cast<unsigned long long>(q->bad_elem[f]), static_cast<unsigned long long>(q->vs_exact[f]),
-                static_cast<unsigned long long>(q->finite[f]), static_cast<unsigned long long>(q->vs_exact_sub[f]));
+    std::printf(
+        "quant %s: %llu blocks, model element mismatches %llu, RTL vs exact OCP %llu of %llu finite elements (%llu "
+        "with an FP32 subnormal input)\n",
+        kFmt[f], static_cast<unsigned long long>(q->blocks_fmt[f]), static_cast<unsigned long long>(q->bad_elem[f]),
+        static_cast<unsigned long long>(q->vs_exact[f]), static_cast<unsigned long long>(q->finite[f]),
+        static_cast<unsigned long long>(q->vs_exact_sub[f]));
   }
-  const uint64_t model_bad = q->bad_scale + q->bad_bf16 + q->bad_elem[0] + q->bad_elem[1] +
-                             q->bad_elem[2];
+  const uint64_t model_bad = q->bad_scale + q->bad_bf16 + q->bad_elem[0] + q->bad_elem[1] + q->bad_elem[2];
   std::printf("quant: %llu blocks (%llu poisoned), %llu model mismatches (scale %llu, bf16 %llu)\n",
               static_cast<unsigned long long>(q->issued), static_cast<unsigned long long>(q->poisoned),
               static_cast<unsigned long long>(model_bad), static_cast<unsigned long long>(q->bad_scale),

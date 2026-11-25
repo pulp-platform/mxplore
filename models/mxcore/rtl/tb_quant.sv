@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 module tb_quant;
   import "DPI-C" function int q_init(input longint seed, input longint blocks, input longint max_print,

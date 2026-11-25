@@ -1,7 +1,10 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
-// The cvfpu MXDOTP model against vectors from RTL simulation (models/mxdotp/VALIDATION.md).
+// The cvfpu MXDOTP model against vectors from RTL simulation (docs/models/mxdotp.md).
 
 #include <fstream>
 #include <map>
@@ -24,12 +27,12 @@ std::vector<uint32_t> codes(const std::string& s) {
 }
 
 void rtl_vectors() {
-  const std::map<std::string, mxp_mxdotp_src> srcs = {
-      {"fp8", MXP_MXDOTP_FP8}, {"fp8alt", MXP_MXDOTP_FP8ALT}, {"fp6", MXP_MXDOTP_FP6},
-      {"fp6alt", MXP_MXDOTP_FP6ALT}, {"fp4", MXP_MXDOTP_FP4}, {"int8", MXP_MXDOTP_INT8}};
-  const std::map<std::string, mxp_round_mode> modes = {
-      {"rne", MXP_RND_NEAREST_EVEN}, {"rtz", MXP_RND_TOWARD_ZERO}, {"rdn", MXP_RND_DOWN},
-      {"rup", MXP_RND_UP},           {"rmm", MXP_RND_NEAREST_AWAY}, {"rod", MXP_RND_ODD}};
+  const std::map<std::string, mxp_mxdotp_src> srcs = {{"fp8", MXP_MXDOTP_FP8}, {"fp8alt", MXP_MXDOTP_FP8ALT},
+                                                      {"fp6", MXP_MXDOTP_FP6}, {"fp6alt", MXP_MXDOTP_FP6ALT},
+                                                      {"fp4", MXP_MXDOTP_FP4}, {"int8", MXP_MXDOTP_INT8}};
+  const std::map<std::string, mxp_round_mode> modes = {{"rne", MXP_RND_NEAREST_EVEN}, {"rtz", MXP_RND_TOWARD_ZERO},
+                                                       {"rdn", MXP_RND_DOWN},         {"rup", MXP_RND_UP},
+                                                       {"rmm", MXP_RND_NEAREST_AWAY}, {"rod", MXP_RND_ODD}};
   std::ifstream in(std::string(MXP_TEST_DATA_DIR) + "/mxdotp_rtl.txt");
   MXT_CHECK(in.good());
   long n = 0;
@@ -41,10 +44,10 @@ void rtl_vectors() {
     const std::vector<uint32_t> ea = codes(a), eb = codes(b);
     uint32_t got = 0, flags = 0;
     mxt::context() = line;
-    MXT_EQ(mxp_mxdotp(srcs.at(src), dst == "bf16" ? MXP_MXDOTP_BF16 : MXP_MXDOTP_FP32, modes.at(rm), ea.data(),
-                      eb.data(), ea.size(), static_cast<uint8_t>(hex(sa)), static_cast<uint8_t>(hex(sb)), hex(acc),
-                      &got, &flags),
-           MXP_OK);
+    MXT_EQ(
+        mxp_mxdotp(srcs.at(src), dst == "bf16" ? MXP_MXDOTP_BF16 : MXP_MXDOTP_FP32, modes.at(rm), ea.data(), eb.data(),
+                   ea.size(), static_cast<uint8_t>(hex(sa)), static_cast<uint8_t>(hex(sb)), hex(acc), &got, &flags),
+        MXP_OK);
     MXT_EQ(got, hex(res));
     MXT_EQ(flags, hex(fl));
     ++n;
@@ -65,8 +68,7 @@ void api() {
          MXP_ERR_INVALID);
   MXT_EQ(mxp_mxdotp(MXP_MXDOTP_FP8, static_cast<mxp_mxdotp_dst>(2), rne, a, b, 1, 127, 127, 0, &r, nullptr),
          MXP_ERR_INVALID);
-  MXT_EQ(mxp_mxdotp(MXP_MXDOTP_FP8, MXP_MXDOTP_FP32, static_cast<mxp_round_mode>(6), a, b, 1, 127, 127, 0, &r,
-                    nullptr),
+  MXT_EQ(mxp_mxdotp(MXP_MXDOTP_FP8, MXP_MXDOTP_FP32, static_cast<mxp_round_mode>(6), a, b, 1, 127, 127, 0, &r, nullptr),
          MXP_ERR_INVALID);
   MXT_CHECK(mxp_mxdotp(MXP_MXDOTP_FP8, MXP_MXDOTP_FP32, rne, big, b, 1, 127, 127, 0, &r, nullptr) != MXP_OK);
   MXT_EQ(mxp_mxdotp(MXP_MXDOTP_FP4, MXP_MXDOTP_BF16, rne, a, b, 16, 127, 127, 0x8000, &r, nullptr), MXP_OK);

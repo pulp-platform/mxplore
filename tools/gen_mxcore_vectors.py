@@ -1,6 +1,6 @@
-# Copyright 2026 ETH Zurich and University of Bologna.
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+#
 # SPDX-License-Identifier: Apache-2.0
-
 """Dot-product vectors from the MXCore Python golden model (PyGolden); see docs/validation.md."""
 
 import argparse
@@ -57,9 +57,9 @@ def elem_value(dtype, code):
     m, bias = ELEMS[dtype].man, ELEMS[dtype].bias
     sign, exp, man = fields(dtype, code)
     if exp == 0:
-        mag = Fraction(man, 1 << m) * Fraction(2) ** (1 - bias)
+        mag = Fraction(man, 1 << m) * Fraction(2)**(1 - bias)
     else:
-        mag = (1 + Fraction(man, 1 << m)) * Fraction(2) ** (exp - bias)
+        mag = (1 + Fraction(man, 1 << m)) * Fraction(2)**(exp - bias)
     return -mag if sign else mag
 
 
@@ -103,7 +103,7 @@ def scale_code(rng, mode, part):
 def exponent_of(q):
     a = abs(q)
     e = a.numerator.bit_length() - a.denominator.bit_length()
-    return e - 1 if Fraction(2) ** e > a else e
+    return e - 1 if Fraction(2)**e > a else e
 
 
 def lowest_bit(q):
@@ -123,7 +123,7 @@ def truncated_negation(acc, q):
     e = exponent_of(q)
     if e < -126 or e > 127:
         return None
-    sig = int(abs(q) / Fraction(2) ** (e - man))
+    sig = int(abs(q) / Fraction(2)**(e - man))
     return (int(q > 0) << (8 + man)) | ((e + 127) << man) | (sig - (1 << man))
 
 
@@ -144,7 +144,8 @@ def preload(rng, acc, mode, exact):
             return bits
     roll = rng.random()
     if mode == "subnormal":
-        return 0 if roll < 0.5 else (rng.getrandbits(1) << (8 + man)) | (rng.randint(0, 1) << man) | rng.getrandbits(man)
+        return 0 if roll < 0.5 else (rng.getrandbits(1) <<
+                                     (8 + man)) | (rng.randint(0, 1) << man) | rng.getrandbits(man)
     if mode == "special" and roll < 0.1:
         inf = 0xFF << man
         return rng.choice([inf, inf | 1 << (man - 1), 1 << (8 + man), 0]) | (rng.getrandbits(1) << (8 + man))
@@ -195,18 +196,21 @@ def build_case(rng, dtype, acc, group, block, mode):
 def exact_dot(dtype, a_row, b_col, sa_row, sb_col, block, k_end):
     total = Fraction(0)
     for k in range(k_end):
-        if is_special(dtype, a_row[k]) or is_special(dtype, b_col[k]) or 255 in (sa_row[k // block], sb_col[k // block]):
+        if is_special(dtype, a_row[k]) or is_special(dtype,
+                                                     b_col[k]) or 255 in (sa_row[k // block], sb_col[k // block]):
             return Fraction(0)
         s = sa_row[k // block] + sb_col[k // block] - 254
-        total += elem_value(dtype, a_row[k]) * elem_value(dtype, b_col[k]) * Fraction(2) ** s
+        total += elem_value(dtype, a_row[k]) * elem_value(dtype, b_col[k]) * Fraction(2)**s
     return total
 
 
 class Golden:
+
     def __init__(self, checkout):
         pkg = Path(checkout).resolve() / "PyGolden"
-        spec = importlib.util.spec_from_file_location("PyGolden", pkg / "__init__.py",
-                                                      submodule_search_locations=[str(pkg)])
+        spec = importlib.util.spec_from_file_location("PyGolden",
+                                                      pkg / "__init__.py",
+                                                      submodule_search_locations = [str(pkg)])
         sys.modules["PyGolden"] = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(sys.modules["PyGolden"])
         importlib.import_module("PyGolden.fp_functions")  # before norm_round: their imports are circular
@@ -239,11 +243,17 @@ class Golden:
         pre_m = [[self.FPAccumulator(acc_float(acc, x), acc) for x in row] for row in pre]
         self.captured = None
         with contextlib.redirect_stdout(io.StringIO()):
-            self.gemm.mxcore_gemm(
-                [[fp9(c) for c in row] for row in a], [[fp9(c) for c in row] for row in b],
-                [[self.Scale(c - 127) for c in row] for row in sa], [[self.Scale(c - 127) for c in row] for row in sb],
-                hardware_vector_size=vs, vector_size=group, num_compute_units=len(b[0]), num_out_buffers=len(a),
-                data_type=dtype, acc_data_type=acc, BLOCK_SIZE=block, preload_matrix=pre_m)
+            self.gemm.mxcore_gemm([[fp9(c) for c in row] for row in a], [[fp9(c) for c in row] for row in b],
+                                  [[self.Scale(c - 127) for c in row] for row in sa],
+                                  [[self.Scale(c - 127) for c in row] for row in sb],
+                                  hardware_vector_size = vs,
+                                  vector_size = group,
+                                  num_compute_units = len(b[0]),
+                                  num_out_buffers = len(a),
+                                  data_type = dtype,
+                                  acc_data_type = acc,
+                                  BLOCK_SIZE = block,
+                                  preload_matrix = pre_m)
         return [[int(x.binary, 2) for x in row] for row in self.captured]
 
 
@@ -256,12 +266,12 @@ def configs():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("checkout", help="MXCore checkout that contains PyGolden/")
+    parser = argparse.ArgumentParser(description = __doc__)
+    parser.add_argument("checkout", help = "MXCore checkout that contains PyGolden/")
     parser.add_argument("output")
-    parser.add_argument("--cases", type=int, default=len(MODES), help="GEMM cases per configuration")
-    parser.add_argument("--seed", type=int, default=2026)
-    parser.add_argument("--source", default="", help="revision of the checkout, written to the header")
+    parser.add_argument("--cases", type = int, default = len(MODES), help = "GEMM cases per configuration")
+    parser.add_argument("--seed", type = int, default = 2026)
+    parser.add_argument("--source", default = "", help = "revision of the checkout, written to the header")
     args = parser.parse_args()
     golden = Golden(args.checkout)
     rng = random.Random(args.seed)
@@ -274,8 +284,11 @@ def main():
             cols = [[b[k][j] for k in range(len(b))] for j in range(len(b[0]))]
             sbc = [[sb[kb][j] for kb in range(len(sb))] for j in range(len(b[0]))]
             first = group if mode == "tie" else len(b)
-            pre = [[preload(rng, acc, mode, exact_dot(dtype, a[i], cols[j], sa[i], sbc[j], block, first))
-                    for j in range(len(cols))] for i in range(len(a))]
+            pre = [[
+                preload(rng, acc, mode, exact_dot(dtype, a[i], cols[j], sa[i], sbc[j], block, first))
+                for j in range(len(cols))
+            ]
+                   for i in range(len(a))]
             try:
                 out = golden.run(dtype, acc, vs, group, block, a, b, sa, sb, pre)
             except Exception as exc:

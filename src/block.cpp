@@ -1,10 +1,13 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include "block.hpp"
 
 #include <cmath>
 #include <cstring>
-
-#include "block.hpp"
 
 #if defined(__FAST_MATH__)
 #error "MXplore must not be compiled with -ffast-math"
@@ -40,8 +43,7 @@ uint64_t pow2_scale(const Info& s, int x, bool& overflow) {
   const uint64_t min_code = min_positive_code(s);
   if (x < top_exp(decode(s, min_code))) return min_code;
   uint32_t fl = 0;
-  const uint64_t code =
-      round_finite(s, false, SigBits{1, x, false}, mxp_rounding_saturate(), fl);
+  const uint64_t code = round_finite(s, false, SigBits{1, x, false}, mxp_rounding_saturate(), fl);
   overflow = (fl & MXP_FLAG_OVERFLOW) != 0;
   return code;
 }
@@ -54,8 +56,7 @@ bool element_saturates(const BlockInfo& bi, const mxp_rounding& r, const Value& 
   return (fl & MXP_FLAG_OVERFLOW) != 0;
 }
 
-uint64_t select_scale(const BlockInfo& bi, const mxp_quant_cfg& cfg, double amax,
-                      uint32_t& flags) {
+uint64_t select_scale(const BlockInfo& bi, const mxp_quant_cfg& cfg, double amax, uint32_t& flags) {
   const Info& s = bi.s;
   if (amax == 0) return min_positive_code(s);
   const Value a = value_from_double(amax);
@@ -66,8 +67,7 @@ uint64_t select_scale(const BlockInfo& bi, const mxp_quant_cfg& cfg, double amax
     if (cfg.scale_rule == MXP_SCALE_OCP_EXPADJ && element_saturates(bi, cfg.elem, a, x)) ++x;
     code = pow2_scale(s, x, overflow);
   } else {
-    const mxp_round_mode mode =
-        cfg.scale_rule == MXP_SCALE_NO_CLIP ? MXP_RND_UP : MXP_RND_NEAREST_EVEN;
+    const mxp_round_mode mode = cfg.scale_rule == MXP_SCALE_NO_CLIP ? MXP_RND_UP : MXP_RND_NEAREST_EVEN;
     uint32_t fl = 0;
     const SigBits q = divide(a.sig, a.exp, bi.e.max_sig, bi.e.max_lsb);
     code = round_finite(s, false, q, mxp_rounding_make(mode, MXP_OVF_SATURATE, 0), fl);
@@ -81,17 +81,15 @@ uint64_t select_scale(const BlockInfo& bi, const mxp_quant_cfg& cfg, double amax
   return code;
 }
 
-uint64_t quantize_element(const BlockInfo& bi, const Value& scale, double x,
-                          const mxp_rounding& r, uint32_t& flags) {
+uint64_t quantize_element(const BlockInfo& bi, const Value& scale, double x, const mxp_rounding& r, uint32_t& flags) {
   const Value v = value_from_double(x);
   if (v.cls != MXP_CLASS_FINITE) return round_special(bi.e, v.cls, v.sign, r, flags);
   return round_finite(bi.e, v.sign, divide(v.sig, v.exp, scale.sig, scale.exp), r, flags);
 }
 
 template <class T>
-mxp_status quantize(const mxp_block_format* bf, const mxp_quant_cfg* cfg, const T* x, size_t n,
-                    uint8_t* elems, size_t elems_size, uint8_t* scales, size_t scales_size,
-                    uint32_t* flags) {
+mxp_status quantize(const mxp_block_format* bf, const mxp_quant_cfg* cfg, const T* x, size_t n, uint8_t* elems,
+                    size_t elems_size, uint8_t* scales, size_t scales_size, uint32_t* flags) {
   BlockInfo bi;
   mxp_status st = make_block_info(bf, bi);
   if (st != MXP_OK) return st;
@@ -139,8 +137,8 @@ mxp_status quantize(const mxp_block_format* bf, const mxp_quant_cfg* cfg, const 
 }
 
 template <class T>
-mxp_status dequantize(const mxp_block_format* bf, const uint8_t* elems, const uint8_t* scales,
-                      size_t n, T* out, const mxp_format& out_fmt, uint32_t* flags) {
+mxp_status dequantize(const mxp_block_format* bf, const uint8_t* elems, const uint8_t* scales, size_t n, T* out,
+                      const mxp_format& out_fmt, uint32_t* flags) {
   BlockInfo bi;
   mxp_status st = make_block_info(bf, bi);
   if (st != MXP_OK) return st;
@@ -209,8 +207,7 @@ size_t mxp_scale_bytes(const mxp_block_format* bf, size_t n) {
   return bf ? mxp::packed_bytes(mxp_format_width(&bf->scale), mxp_block_count(bf, n)) : 0;
 }
 
-mxp_status mxp_pack(unsigned width, const uint32_t* codes, size_t count, uint8_t* out,
-                    size_t out_size) {
+mxp_status mxp_pack(unsigned width, const uint32_t* codes, size_t count, uint8_t* out, size_t out_size) {
   if (width < 1 || width > 32) return MXP_ERR_INVALID;
   if (count && (!codes || !out)) return MXP_ERR_NULL;
   if (out_size < mxp::packed_bytes(width, count)) return MXP_ERR_BUFFER;
@@ -240,8 +237,8 @@ mxp_quant_cfg mxp_quant_cfg_ocp(void) {
   return cfg;
 }
 
-mxp_status mxp_select_scale(const mxp_block_format* bf, const mxp_quant_cfg* cfg, double amax,
-                            uint64_t* scale_code, uint32_t* flags) {
+mxp_status mxp_select_scale(const mxp_block_format* bf, const mxp_quant_cfg* cfg, double amax, uint64_t* scale_code,
+                            uint32_t* flags) {
   BlockInfo bi;
   mxp_status st = mxp::make_block_info(bf, bi);
   if (st != MXP_OK) return st;
@@ -255,25 +252,23 @@ mxp_status mxp_select_scale(const mxp_block_format* bf, const mxp_quant_cfg* cfg
   return MXP_OK;
 }
 
-mxp_status mxp_quantize_f32(const mxp_block_format* bf, const mxp_quant_cfg* cfg, const float* x,
-                            size_t n, uint8_t* elems, size_t elems_size, uint8_t* scales,
-                            size_t scales_size, uint32_t* flags) {
+mxp_status mxp_quantize_f32(const mxp_block_format* bf, const mxp_quant_cfg* cfg, const float* x, size_t n,
+                            uint8_t* elems, size_t elems_size, uint8_t* scales, size_t scales_size, uint32_t* flags) {
   return mxp::quantize(bf, cfg, x, n, elems, elems_size, scales, scales_size, flags);
 }
 
-mxp_status mxp_quantize_f64(const mxp_block_format* bf, const mxp_quant_cfg* cfg, const double* x,
-                            size_t n, uint8_t* elems, size_t elems_size, uint8_t* scales,
-                            size_t scales_size, uint32_t* flags) {
+mxp_status mxp_quantize_f64(const mxp_block_format* bf, const mxp_quant_cfg* cfg, const double* x, size_t n,
+                            uint8_t* elems, size_t elems_size, uint8_t* scales, size_t scales_size, uint32_t* flags) {
   return mxp::quantize(bf, cfg, x, n, elems, elems_size, scales, scales_size, flags);
 }
 
-mxp_status mxp_dequantize_f32(const mxp_block_format* bf, const uint8_t* elems,
-                              const uint8_t* scales, size_t n, float* out, uint32_t* flags) {
+mxp_status mxp_dequantize_f32(const mxp_block_format* bf, const uint8_t* elems, const uint8_t* scales, size_t n,
+                              float* out, uint32_t* flags) {
   return mxp::dequantize(bf, elems, scales, n, out, mxp_fmt_binary32(), flags);
 }
 
-mxp_status mxp_dequantize_f64(const mxp_block_format* bf, const uint8_t* elems,
-                              const uint8_t* scales, size_t n, double* out, uint32_t* flags) {
+mxp_status mxp_dequantize_f64(const mxp_block_format* bf, const uint8_t* elems, const uint8_t* scales, size_t n,
+                              double* out, uint32_t* flags) {
   return mxp::dequantize(bf, elems, scales, n, out, mxp_fmt_binary64(), flags);
 }
 

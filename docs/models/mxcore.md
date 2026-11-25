@@ -1,6 +1,6 @@
-# MXCore model: validation
+# MXCore
 
-[mxcore.h](mxcore.h) computes MXCore's results as its RTL does:
+`models/mxcore/mxcore.h` computes MXCore's results as its RTL does:
 - `mxp_mxcore_dotp` is one MXDOTP operation of a processing element;
 - `mxp_mxcore_quantize` is the MXFP8 and MXFP4 output stage, for one block of 32 results;
 - `mxp_mxcore_to_bf16` is the BF16 output stage.
@@ -23,7 +23,7 @@ The rounding mode is any of the six that `REG_CTRL_ENGINE[2:0]` selects. A longe
 a chain of operations, each taking the previous result as its accumulator, as the PE does through
 its output buffer.
 
-The algorithm is the one of the cvfpu MXDOTP model ([models/mxdotp](../mxdotp/VALIDATION.md#semantics)),
+The algorithm is the one of the cvfpu MXDOTP model ([cvfpu MXDOTP](mxdotp.md#semantics)),
 with the same element formats, special-input rules, accumulator shortcut and signed zeros. Two
 things differ:
 - The product window is 97 bits wide instead of 95, so the accumulator is returned unchanged
@@ -75,13 +75,13 @@ alone makes it exact, and with both fixes every element equals exact rounding.
 
 ## Testbenches
 
-`rtl/` holds two Questa testbenches. In both, a C++ driver loaded through DPI-C generates the
+`models/mxcore/rtl/` holds two Questa testbenches. In both, a C++ driver loaded through DPI-C generates the
 inputs and checks every output against the model.
 
-- `tb_top.sv`, `tb_questa.sv` and `tb.cpp` drive `fpnew_mxdotp_multi_opt`. `rtl/run.sh` clones
+- `tb_top.sv`, `tb_questa.sv` and `tb.cpp` drive `fpnew_mxdotp_multi_opt`. `models/mxcore/rtl/run.sh` clones
   cvfpu and common_cells.
 - `tb_quant.sv` and `quant.cpp` drive `mxcore_hwpe_block_quantizer` through its hwpe-stream
-  interfaces, with their protocol assertions enabled. `rtl/run_quant.sh` clones MXCore, cvfpu and
+  interfaces, with their protocol assertions enabled. `models/mxcore/rtl/run_quant.sh` clones MXCore, cvfpu and
   hwpe-stream.
 
 ```sh
@@ -91,7 +91,7 @@ models/mxcore/rtl/run_quant.sh <seed> <blocks> [differences to print]
 # environment: DUMP=<file>, DUMPN=<count>, QUESTA
 ```
 
-The dot-product generator is the one of [models/mxdotp](../mxdotp/VALIDATION.md#testbench),
+The dot-product generator is the one of [cvfpu MXDOTP](mxdotp.md#testbench),
 adapted to 32 and 64 elements and the bound of 72. It covers:
 - the three source formats × six rounding modes;
 - random and special element codes, sparse and exactly cancelling vectors, scales over the whole
@@ -114,7 +114,7 @@ The BF16 output is checked on every value of every block.
 
 **Simulator.** The runs use Questa 2023.4. Unlike cvfpu `pulp`, this unit compares the scale
 with the unsigned literal `8'hff`, so the Verilator issue of
-[models/mxdotp](../mxdotp/VALIDATION.md#testbench) does not affect its NaN scales. Verilator was
+[cvfpu MXDOTP](mxdotp.md#testbench) does not affect its NaN scales. Verilator was
 not tried.
 
 ## Results (2026-11-24)

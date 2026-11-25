@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+#
+# SPDX-License-Identifier: Apache-2.0
 # usage: run.sh [seed] [ops] [max_print]  (env: WORK, QUESTA, DIRECTED=<% edge cases>, STALL=<% out stalls>, DUMP, DUMPN)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -14,19 +17,25 @@ for repo in cvfpu:$CVFPU_REV common_cells:$CC_REV; do
   [ "$(git -C "$WORK/$name" rev-parse HEAD)" = "$rev" ] || git -C "$WORK/$name" checkout -q "$rev"
 done
 cmake -S "$ROOT" -B "$WORK/mxplore" -DCMAKE_BUILD_TYPE=Release -DMXPLORE_BUILD_TESTS=OFF \
-  -DMXPLORE_BUILD_EXAMPLES=OFF > "$WORK/build.log"
-cmake --build "$WORK/mxplore" -j 8 >> "$WORK/build.log"
+  -DMXPLORE_BUILD_EXAMPLES=OFF >"$WORK/build.log"
+cmake --build "$WORK/mxplore" -j 8 >>"$WORK/build.log"
 g++ -std=c++14 -O2 -Wall -fPIC -shared -I"$ROOT/include" -I"$ROOT/models" "$HERE/tb.cpp" \
   "$WORK/mxplore/models/libmxplore_models.a" "$WORK/mxplore/libmxplore.a" -o "$WORK/tb_dpi.so" \
-  >> "$WORK/build.log" 2>&1 || { tail -20 "$WORK/build.log" >&2; exit 1; }
+  >>"$WORK/build.log" 2>&1 || {
+  tail -20 "$WORK/build.log" >&2
+  exit 1
+}
 cd "$WORK"
-[ -d work ] || $Q vlib work > /dev/null
+[ -d work ] || $Q vlib work >/dev/null
 $Q vlog -sv -quiet +incdir+"$WORK/common_cells/include" "$WORK/common_cells/src/cc_pkg.sv" \
   "$WORK/common_cells/src/cc_lzc.sv" "$WORK/cvfpu/src/fpnew_pkg.sv" "$WORK/cvfpu/src/fpnew_mxdotp_multi_opt.sv" \
-  "$HERE/tb_top.sv" "$HERE/tb_questa.sv" > vlog.log 2>&1 || { tail -20 vlog.log >&2; exit 1; }
+  "$HERE/tb_top.sv" "$HERE/tb_questa.sv" >vlog.log 2>&1 || {
+  tail -20 vlog.log >&2
+  exit 1
+}
 LOG=sim_${1:-1}.log
 $Q vsim -c -quiet tb_questa -sv_lib "$WORK/tb_dpi" +seed="${1:-1}" +ops="${2:-100000}" +print="${3:-20}" \
   +directed="${DIRECTED:-20}" +stall="${STALL:-0}" ${DUMP:+"+dump=$DUMP" "+dumpn=${DUMPN:-10000}"} \
-  -do "run -all; quit -f" > "$LOG" 2>&1 || true
+  -do "run -all; quit -f" >"$LOG" 2>&1 || true
 sed -n 's/^# //p' "$LOG" | /usr/bin/grep -E '^(RESULT|src |fp|cov |seed )' || true
 /usr/bin/grep -q " 0 result mismatches" "$LOG"

@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #ifndef MXPLORE_TESTS_HARNESS_HPP
 #define MXPLORE_TESTS_HARNESS_HPP
@@ -41,8 +44,8 @@ std::string show(const T& v) {
 
 inline void fail(const char* file, int line, const std::string& msg) {
   if (failures()++ < 40) {
-    std::fprintf(stderr, "%s:%d: %s%s%s\n", file, line, msg.c_str(),
-                 context().empty() ? "" : "  [", context().empty() ? "" : (context() + "]").c_str());
+    std::fprintf(stderr, "%s:%d: %s%s%s\n", file, line, msg.c_str(), context().empty() ? "" : "  [",
+                 context().empty() ? "" : (context() + "]").c_str());
   }
 }
 
@@ -66,10 +69,10 @@ std::string fmt(const char* f, Args... args) {
 
 }  // namespace mxt
 
-#define MXT_CHECK(cond)                                     \
-  do {                                                      \
-    ++mxt::checks();                                        \
-    if (!(cond)) mxt::fail(__FILE__, __LINE__, #cond);      \
+#define MXT_CHECK(cond)                                \
+  do {                                                 \
+    ++mxt::checks();                                   \
+    if (!(cond)) mxt::fail(__FILE__, __LINE__, #cond); \
   } while (0)
 
 #define MXT_EQ(a, b) mxt::check_eq((a), (b), #a, #b, __FILE__, __LINE__)

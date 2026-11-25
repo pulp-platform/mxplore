@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #include <mpfr.h>
 
@@ -72,8 +75,8 @@ const struct {
 uint64_t mxp_dot(const MxVec& a, const MxVec& b, const mxp_format& out, mxp_round_mode m) {
   const mxp_mx_operand x = a.op(), y = b.op();
   uint64_t code = ~0ull;
-  MXT_EQ(mxp_dot_exact(&x, &y, a.ecodes.size(), nullptr, 0, &out,
-                       mxp_rounding_make(m, MXP_OVF_SPECIAL, 0), &code, nullptr),
+  MXT_EQ(mxp_dot_exact(&x, &y, a.ecodes.size(), nullptr, 0, &out, mxp_rounding_make(m, MXP_OVF_SPECIAL, 0), &code,
+                       nullptr),
          MXP_OK);
   return code;
 }
@@ -104,8 +107,10 @@ void fix_zero_sign(Big& s, const MxVec& a, const MxVec& b, mpfr_rnd_t rnd) {
   bool pos = false, neg = false, nonzero = false;
   for (size_t i = 0; i < a.ecodes.size(); ++i) {
     const double t = a.value(i) * b.value(i);
-    if (t != 0) nonzero = true;
-    else (std::signbit(t) ? neg : pos) = true;
+    if (t != 0)
+      nonzero = true;
+    else
+      (std::signbit(t) ? neg : pos) = true;
   }
   const bool sign = (!nonzero && !(pos && neg)) ? neg : rnd == MPFR_RNDD;
   mpfr_set_zero(s.v, sign ? -1 : 1);
@@ -118,8 +123,8 @@ void check_dot(const MxVec& a, const MxVec& b) {
   const mxp_format b16 = mxp_fmt_binary16(), bf16 = mxp_fmt_bfloat16();
   for (const auto& m : kModes) {
     fix_zero_sign(s, a, b, m.mpfr);
-    mxt::context() = mxt::fmt("n=%zu mode=%d sum~%a", a.ecodes.size(), static_cast<int>(m.mxp),
-                              mpfr_get_d(s.v, MPFR_RNDN));
+    mxt::context() =
+        mxt::fmt("n=%zu mode=%d sum~%a", a.ecodes.size(), static_cast<int>(m.mxp), mpfr_get_d(s.v, MPFR_RNDN));
     MXT_EQ(mxp_dot(a, b, b32, m.mxp), f32_code(mpfr_get_flt(s.v, m.mpfr)));
     MXT_EQ(mxp_dot(a, b, b64, m.mxp), f64_code(mpfr_get_d(s.v, m.mpfr)));
     MXT_EQ(mxp_dot(a, b, b16, m.mxp), encode(b16, round_ieee(s.v, 11, -14, 15, m.mpfr)));
@@ -129,9 +134,8 @@ void check_dot(const MxVec& a, const MxVec& b) {
 
 void random_dots() {
   std::mt19937 rng(5);
-  const mxp_block_format fmts[] = {mxp_bfmt_ocp_mxfp8_e5m2(), mxp_bfmt_ocp_mxfp8_e4m3(),
-                                   mxp_bfmt_ocp_mxfp6_e3m2(), mxp_bfmt_ocp_mxfp6_e2m3(),
-                                   mxp_bfmt_ocp_mxfp4_e2m1(), mxp_bfmt_ocp_mxint8()};
+  const mxp_block_format fmts[] = {mxp_bfmt_ocp_mxfp8_e5m2(), mxp_bfmt_ocp_mxfp8_e4m3(), mxp_bfmt_ocp_mxfp6_e3m2(),
+                                   mxp_bfmt_ocp_mxfp6_e2m3(), mxp_bfmt_ocp_mxfp4_e2m1(), mxp_bfmt_ocp_mxint8()};
   const size_t sizes[] = {1, 7, 32, 33, 100, 257};
   long cases = 0;
   for (const auto& fa : fmts) {
@@ -152,8 +156,7 @@ void random_dots() {
 
 void cancellation_dots() {
   std::mt19937 rng(6);
-  const mxp_block_format fmts[] = {mxp_bfmt_ocp_mxfp8_e5m2(), mxp_bfmt_ocp_mxfp8_e4m3(),
-                                   mxp_bfmt_ocp_mxint8()};
+  const mxp_block_format fmts[] = {mxp_bfmt_ocp_mxfp8_e5m2(), mxp_bfmt_ocp_mxfp8_e4m3(), mxp_bfmt_ocp_mxint8()};
   for (const auto& f : fmts) {
     const unsigned sign_bit = 1u << (mxp_format_width(&f.elem) - 1);
     for (int it = 0; it < 150; ++it) {
@@ -179,8 +182,7 @@ void cancellation_dots() {
 
 void datapath_groups() {
   std::mt19937 rng(8);
-  const mxp_block_format fmts[] = {mxp_bfmt_ocp_mxfp8_e5m2(), mxp_bfmt_ocp_mxfp4_e2m1(),
-                                   mxp_bfmt_ocp_mxint8()};
+  const mxp_block_format fmts[] = {mxp_bfmt_ocp_mxfp8_e5m2(), mxp_bfmt_ocp_mxfp4_e2m1(), mxp_bfmt_ocp_mxint8()};
   const uint32_t groups[] = {1, 3, 8, 32, 33};
   for (const auto& f : fmts) {
     for (uint32_t g : groups) {
@@ -190,7 +192,8 @@ void datapath_groups() {
           const int lo = it % 2 ? -127 : -10, hi = it % 2 ? 127 : 10;
           const MxVec a = mxt::random_vec(f, n, rng, lo, hi);
           const MxVec b = mxt::random_vec(f, n, rng, lo, hi);
-          const float init = std::ldexp(static_cast<float>(static_cast<int>(rng() % 201) - 100), static_cast<int>(rng() % 41) - 20);
+          const float init =
+              std::ldexp(static_cast<float>(static_cast<int>(rng() % 201) - 100), static_cast<int>(rng() % 41) - 20);
           float acc = init;
           for (size_t lo_i = 0; lo_i < n; lo_i += g) {
             Big s;

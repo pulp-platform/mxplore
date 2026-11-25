@@ -1,5 +1,9 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 #include "mxdotp/mxdotp_core.hpp"
 
 namespace {
@@ -41,8 +45,8 @@ Class classify_elem(mxp_mxdotp_src src, uint32_t code) {
   return c;
 }
 
-bool special_result(mxp_mxdotp_src src, bool bf16, const uint32_t* a, const uint32_t* b, size_t n,
-                    uint8_t scale_a, uint8_t scale_b, const Class& d, uint32_t* result, uint32_t* flags) {
+bool special_result(mxp_mxdotp_src src, bool bf16, const uint32_t* a, const uint32_t* b, size_t n, uint8_t scale_a,
+                    uint8_t scale_b, const Class& d, uint32_t* result, uint32_t* flags) {
   bool produced = false, nan = d.nan || scale_a == 0xFF || scale_b == 0xFF, snan = d.snan;
   bool pos = d.inf && !d.sign, neg = d.inf && d.sign;
   if (src == MXP_MXDOTP_FP8 || src == MXP_MXDOTP_FP8ALT) {
@@ -69,18 +73,24 @@ bool special_result(mxp_mxdotp_src src, bool bf16, const uint32_t* a, const uint
 
 extern "C" mxp_format mxp_mxdotp_elem_format(mxp_mxdotp_src src) {
   switch (src) {
-    case MXP_MXDOTP_FP8: return mxp_fmt_ocp_e5m2();
-    case MXP_MXDOTP_FP8ALT: return mxp_fmt_ocp_e4m3();
-    case MXP_MXDOTP_FP6: return mxp_fmt_ocp_e3m2();
-    case MXP_MXDOTP_FP6ALT: return mxp_fmt_ocp_e2m3();
-    case MXP_MXDOTP_FP4: return mxp_fmt_ocp_e2m1();
-    default: return mxp_format_int(8, 0, 1, MXP_INT_TWOS_COMPLEMENT, 0);
+    case MXP_MXDOTP_FP8:
+      return mxp_fmt_ocp_e5m2();
+    case MXP_MXDOTP_FP8ALT:
+      return mxp_fmt_ocp_e4m3();
+    case MXP_MXDOTP_FP6:
+      return mxp_fmt_ocp_e3m2();
+    case MXP_MXDOTP_FP6ALT:
+      return mxp_fmt_ocp_e2m3();
+    case MXP_MXDOTP_FP4:
+      return mxp_fmt_ocp_e2m1();
+    default:
+      return mxp_format_int(8, 0, 1, MXP_INT_TWOS_COMPLEMENT, 0);
   }
 }
 
 mxp_status mxp_models::mxdotp_compute(mxp_mxdotp_src src, bool bf16, mxp_round_mode mode, const uint32_t* a,
-                                      const uint32_t* b, size_t n, int above_window, uint8_t scale_a,
-                                      uint8_t scale_b, uint32_t acc, uint32_t* result, uint32_t* flags) {
+                                      const uint32_t* b, size_t n, int above_window, uint8_t scale_a, uint8_t scale_b,
+                                      uint32_t acc, uint32_t* result, uint32_t* flags) {
   const uint32_t acc_code = bf16 ? acc & 0xFFFFu : acc;
   const mxp_format ef = mxp_mxdotp_elem_format(src);
   const unsigned w = mxp_format_width(&ef);
@@ -121,9 +131,9 @@ mxp_status mxp_models::mxdotp_compute(mxp_mxdotp_src src, bool bf16, mxp_round_m
   return MXP_OK;
 }
 
-extern "C" mxp_status mxp_mxdotp(mxp_mxdotp_src src, mxp_mxdotp_dst dst, mxp_round_mode mode,
-                                 const uint32_t* a, const uint32_t* b, size_t n, uint8_t scale_a,
-                                 uint8_t scale_b, uint32_t acc, uint32_t* result, uint32_t* flags) {
+extern "C" mxp_status mxp_mxdotp(mxp_mxdotp_src src, mxp_mxdotp_dst dst, mxp_round_mode mode, const uint32_t* a,
+                                 const uint32_t* b, size_t n, uint8_t scale_a, uint8_t scale_b, uint32_t acc,
+                                 uint32_t* result, uint32_t* flags) {
   if (!a || !b || !result) return MXP_ERR_NULL;
   if (src > MXP_MXDOTP_INT8 || dst > MXP_MXDOTP_BF16 || mode > MXP_RND_ODD || n == 0 || n > kMaxElems) {
     return MXP_ERR_INVALID;

@@ -1,6 +1,6 @@
-# MXDOTP model: validation
+# cvfpu MXDOTP
 
-`mxp_mxdotp` ([mxdotp.h](mxdotp.h)) computes one MXDOTP operation of the cvfpu FPU as the RTL
+`mxp_mxdotp` (`models/mxdotp/mxdotp.h`) computes one MXDOTP operation of the cvfpu FPU as the RTL
 does, including its status flags.
 
 ## Hardware revision
@@ -66,11 +66,11 @@ The model reproduces all of these:
 
 ## Testbench
 
-`rtl/` holds a SystemVerilog top (`tb_top.sv`, `tb_questa.sv`) and a C++ driver (`tb.cpp`),
+`models/mxdotp/rtl/` holds a SystemVerilog top (`tb_top.sv`, `tb_questa.sv`) and a C++ driver (`tb.cpp`),
 loaded through DPI-C. The driver generates the operations, packs the operands and compares every
 result and all five status flags with `mxp_mxdotp`.
 
-`rtl/run.sh` clones cvfpu at `35cb37e`, builds MXplore and the driver, compiles the RTL and runs
+`models/mxdotp/rtl/run.sh` clones cvfpu at `35cb37e`, builds MXplore and the driver, compiles the RTL and runs
 Questa:
 
 ```sh

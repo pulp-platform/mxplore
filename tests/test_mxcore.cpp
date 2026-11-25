@@ -1,7 +1,10 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
-// The MXCore model against RTL vectors and the MXCore golden model (models/mxcore/VALIDATION.md).
+// The MXCore model against RTL vectors and the MXCore golden model (docs/models/mxcore.md).
 
 #include <fstream>
 #include <map>
@@ -25,9 +28,9 @@ std::vector<uint32_t> hex_values(const std::string& s, size_t digits) {
 void dotp(const std::string& src, std::istringstream& is) {
   const std::map<std::string, mxp_mxcore_src> srcs = {
       {"fp8", MXP_MXCORE_FP8}, {"fp8alt", MXP_MXCORE_FP8ALT}, {"fp4", MXP_MXCORE_FP4}};
-  const std::map<std::string, mxp_round_mode> modes = {
-      {"rne", MXP_RND_NEAREST_EVEN}, {"rtz", MXP_RND_TOWARD_ZERO}, {"rdn", MXP_RND_DOWN},
-      {"rup", MXP_RND_UP},           {"rmm", MXP_RND_NEAREST_AWAY}, {"rod", MXP_RND_ODD}};
+  const std::map<std::string, mxp_round_mode> modes = {{"rne", MXP_RND_NEAREST_EVEN}, {"rtz", MXP_RND_TOWARD_ZERO},
+                                                       {"rdn", MXP_RND_DOWN},         {"rup", MXP_RND_UP},
+                                                       {"rmm", MXP_RND_NEAREST_AWAY}, {"rod", MXP_RND_ODD}};
   std::string rm, sa, sb, acc, a, b, res;
   is >> rm >> sa >> sb >> acc >> a >> b >> res;
   const size_t digits = src == "fp4" ? 1 : 2;

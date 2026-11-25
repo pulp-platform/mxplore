@@ -1,6 +1,6 @@
-# MANTA model: validation
+# MANTA
 
-[manta.h](manta.h) computes MANTA's results as its RTL does:
+`models/manta/manta.h` computes MANTA's results as its RTL does:
 - `mxp_manta_dot` computes one output element in FP32;
 - `mxp_manta_to_bf16` is the BF16 output stage;
 - `mxp_manta_quantize` is the MXINT8 output stage.

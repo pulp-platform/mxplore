@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #ifndef MXPLORE_SRC_BLOCK_HPP
 #define MXPLORE_SRC_BLOCK_HPP
@@ -52,9 +55,7 @@ inline uint64_t get_bits(const uint8_t* buf, size_t pos, unsigned width) {
   return v;
 }
 
-inline size_t packed_bytes(unsigned width, size_t count) {
-  return (count / 8) * width + ((count % 8) * width + 7) / 8;
-}
+inline size_t packed_bytes(unsigned width, size_t count) { return (count / 8) * width + ((count % 8) * width + 7) / 8; }
 
 }  // namespace mxp
 

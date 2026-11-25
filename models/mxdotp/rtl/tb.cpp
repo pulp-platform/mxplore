@@ -1,5 +1,9 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -27,7 +31,7 @@ const unsigned kMan[NSRC] = {2, 3, 2, 3, 1, 0};
 const unsigned kUnroll = 8;
 const int NRM = 6;
 const char* const kRm[NRM] = {"rne", "rtz", "rdn", "rup", "rmm", "rod"};
-const mxp_round_mode kMxpRm[NRM] = {MXP_RND_NEAREST_EVEN, MXP_RND_TOWARD_ZERO, MXP_RND_DOWN,
+const mxp_round_mode kMxpRm[NRM] = {MXP_RND_NEAREST_EVEN, MXP_RND_TOWARD_ZERO,  MXP_RND_DOWN,
                                     MXP_RND_UP,           MXP_RND_NEAREST_AWAY, MXP_RND_ODD};
 
 struct Op {
@@ -180,11 +184,21 @@ class Gen {
       p.rm = static_cast<int>(u(NRM));
       p.bf16 = u(2) != 0;
       switch (t) {
-        case 2: p.acc = exact_acc(p); break;
-        case 3: p.acc = acc_code(p.bf16, u(3), u(2) != 0); break;
-        case 4: p.acc = boundary_acc(p); break;
-        case 5: p.acc = acc_code(p.bf16, 252 + u(3), u(2) != 0); break;
-        default: p.acc = accumulator(p); break;
+        case 2:
+          p.acc = exact_acc(p);
+          break;
+        case 3:
+          p.acc = acc_code(p.bf16, u(3), u(2) != 0);
+          break;
+        case 4:
+          p.acc = boundary_acc(p);
+          break;
+        case 5:
+          p.acc = acc_code(p.bf16, 252 + u(3), u(2) != 0);
+          break;
+        default:
+          p.acc = accumulator(p);
+          break;
       }
       out.push_back(p);
     }
@@ -234,10 +248,14 @@ class Gen {
 
   uint8_t scale() {
     switch (pick({70, 20, 5, 5})) {
-      case 0: return static_cast<uint8_t>(107 + u(41));
-      case 1: return static_cast<uint8_t>(u(255));
-      case 2: return static_cast<uint8_t>(u(2) ? u(8) : 247 + u(8));
-      default: return static_cast<uint8_t>(u(256));
+      case 0:
+        return static_cast<uint8_t>(107 + u(41));
+      case 1:
+        return static_cast<uint8_t>(u(255));
+      case 2:
+        return static_cast<uint8_t>(u(2) ? u(8) : 247 + u(8));
+      default:
+        return static_cast<uint8_t>(u(256));
     }
   }
 
@@ -262,7 +280,8 @@ class Gen {
         if (e >= 1 && e <= 254) return acc_code(p.bf16, static_cast<unsigned>(e), u(2) != 0);
         return accumulator(p);
       }
-      default: return u(2) ? (p.bf16 ? 0x8000u : 0x80000000u) : 0u;
+      default:
+        return u(2) ? (p.bf16 ? 0x8000u : 0x80000000u) : 0u;
     }
   }
 
@@ -286,7 +305,8 @@ class Gen {
       return (s ? sign : 0) | (static_cast<uint32_t>(e) << mbits) | (u(1u << mbits));
     };
     switch (pick({15, 15, 30, 10, 10, 8, 12})) {
-      case 0: return u(2) ? sign : 0;
+      case 0:
+        return u(2) ? sign : 0;
       case 1:
         if (dot_ok) {
           const int64_t m = static_cast<int64_t>(mag) + static_cast<int64_t>(u(9)) - 4;
@@ -300,9 +320,12 @@ class Gen {
       case 3:
         if (dot_ok) return make_acc(dexp + (u(2) ? 1 : -1) * static_cast<int>(60 + u(41)), u(2) != 0);
         break;
-      case 4: return (u(2) ? sign : 0) | (u(2) << mbits) | u(1u << mbits);
-      case 5: return make_acc(247 + static_cast<int>(u(8)), u(2) != 0);
-      default: break;
+      case 4:
+        return (u(2) ? sign : 0) | (u(2) << mbits) | u(1u << mbits);
+      case 5:
+        return make_acc(247 + static_cast<int>(u(8)), u(2) != 0);
+      default:
+        break;
     }
     return static_cast<uint32_t>(rng_()) & mask;
   }
@@ -317,14 +340,13 @@ constexpr int Gen::kShift[10];
 uint32_t rtl_flags(unsigned status) { return (status & 7u) | ((status >> 4) & 1u) << 3 | ((status >> 3) & 1u) << 4; }
 
 void print_op(const char* tag, const Op& op, uint32_t rtl, uint32_t rfl, const Result& m) {
-  std::printf("%s %s %s %s sa=%u sb=%u acc=%0*x a=[", tag, kSrc[op.src], op.bf16 ? "bf16" : "fp32", kRm[op.rm],
-              op.sa, op.sb, op.bf16 ? 4 : 8, op.acc);
+  std::printf("%s %s %s %s sa=%u sb=%u acc=%0*x a=[", tag, kSrc[op.src], op.bf16 ? "bf16" : "fp32", kRm[op.rm], op.sa,
+              op.sb, op.bf16 ? 4 : 8, op.acc);
   for (size_t i = 0; i < op.ea.size(); ++i) std::printf("%s%x", i ? " " : "", op.ea[i]);
   std::printf("] b=[");
   for (size_t i = 0; i < op.eb.size(); ++i) std::printf("%s%x", i ? " " : "", op.eb[i]);
   std::printf("] rtl=%0*x/%x model=%0*x/%x\n", op.bf16 ? 4 : 8, rtl, rfl, op.bf16 ? 4 : 8, m.bits, m.flags);
 }
-
 
 struct State {
   State(uint64_t s, uint64_t ops, uint64_t print, unsigned directed)
@@ -347,17 +369,24 @@ void cover(State& s, const Op& op, uint32_t rtl, uint32_t rfl) {
     ++s.cov["path: special input"];
   } else {
     const int shift = static_cast<int>(e) + (e == 0 && man != 0 ? 1 : 0) - op.sa - op.sb + 138;
-    if (shift > 70) ++s.cov["path: accumulator above the window"];
-    else if (shift < -24 && dot_value(op) == 0) ++s.cov["path: zero sum, accumulator below the window"];
-    else ++s.cov["path: regular"];
+    if (shift > 70)
+      ++s.cov["path: accumulator above the window"];
+    else if (shift < -24 && dot_value(op) == 0)
+      ++s.cov["path: zero sum, accumulator below the window"];
+    else
+      ++s.cov["path: regular"];
     if (shift >= 68 && shift <= 72) ++s.cov["input: shift within 2 of the upper bound"];
     if (shift >= -26 && shift <= -22) ++s.cov["input: shift within 2 of the lower bound"];
   }
   const uint32_t re = (rtl >> m) & 0xFF, rman = rtl & ((1u << m) - 1), rs = rtl >> (op.bf16 ? 15 : 31);
-  if (re == 0xFF) ++s.cov[rman ? "result: NaN" : "result: infinity"];
-  else if (re == 0 && rman == 0) ++s.cov[rs ? "result: -0" : "result: +0"];
-  else if (re == 0) ++s.cov["result: subnormal"];
-  else if (re == 1 && rman == 0) ++s.cov["result: smallest normal"];
+  if (re == 0xFF)
+    ++s.cov[rman ? "result: NaN" : "result: infinity"];
+  else if (re == 0 && rman == 0)
+    ++s.cov[rs ? "result: -0" : "result: +0"];
+  else if (re == 0)
+    ++s.cov["result: subnormal"];
+  else if (re == 1 && rman == 0)
+    ++s.cov["result: smallest normal"];
   if (rfl & MXP_FLAG_INVALID) ++s.cov["flag: invalid"];
   if (rfl & MXP_FLAG_OVERFLOW) ++s.cov["flag: overflow"];
   if (rfl & MXP_FLAG_UNDERFLOW) ++s.cov["flag: underflow"];
@@ -381,8 +410,7 @@ extern "C" int tb_init(long long seed, long long ops, long long max_print, int d
   return 0;
 }
 
-extern "C" int tb_next(long long* a, long long* b, long long* c, int* rm, int* is_int, int* src_fmt,
-                       int* dst_fmt) {
+extern "C" int tb_next(long long* a, long long* b, long long* c, int* rm, int* is_int, int* src_fmt, int* dst_fmt) {
   State& s = *g_state;
   if (s.issued >= s.count) return 0;
   if (s.pending.empty()) s.gen.block(s.pending);
@@ -419,8 +447,8 @@ extern "C" void tb_check(long long result, int status) {
   cover(s, op, rtl, rfl);
   if (s.dump && s.dump_left) {
     --s.dump_left;
-    std::fprintf(s.dump, "%s %s %s %02x %02x %0*x ", kSrc[op.src], op.bf16 ? "bf16" : "fp32", kRm[op.rm], op.sa,
-                 op.sb, op.bf16 ? 4 : 8, op.acc);
+    std::fprintf(s.dump, "%s %s %s %02x %02x %0*x ", kSrc[op.src], op.bf16 ? "bf16" : "fp32", kRm[op.rm], op.sa, op.sb,
+                 op.bf16 ? 4 : 8, op.acc);
     for (size_t i = 0; i < op.ea.size(); ++i) std::fprintf(s.dump, "%s%x", i ? "," : "", op.ea[i]);
     std::fputc(' ', s.dump);
     for (size_t i = 0; i < op.eb.size(); ++i) std::fprintf(s.dump, "%s%x", i ? "," : "", op.eb[i]);

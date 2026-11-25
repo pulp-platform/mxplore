@@ -1,5 +1,9 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -26,7 +30,7 @@ const unsigned kElems[NSRC] = {32, 32, 64};
 const unsigned kMan[NSRC] = {2, 3, 1};
 const int NRM = 6;
 const char* const kRm[NRM] = {"rne", "rtz", "rdn", "rup", "rmm", "rod"};
-const mxp_round_mode kMxpRm[NRM] = {MXP_RND_NEAREST_EVEN, MXP_RND_TOWARD_ZERO, MXP_RND_DOWN,
+const mxp_round_mode kMxpRm[NRM] = {MXP_RND_NEAREST_EVEN, MXP_RND_TOWARD_ZERO,  MXP_RND_DOWN,
                                     MXP_RND_UP,           MXP_RND_NEAREST_AWAY, MXP_RND_ODD};
 const int kAbove = 72, kBelow = -24;
 
@@ -132,11 +136,21 @@ class Gen {
     std::memcpy(op.wb, pb, sizeof pb);
     op.rm = static_cast<int>(u(NRM));
     switch (t) {
-      case 2: op.acc = exact_acc(op); break;
-      case 3: op.acc = acc_code(u(3), u(2) != 0); break;
-      case 4: op.acc = boundary_acc(op); break;
-      case 5: op.acc = acc_code(252 + u(3), u(2) != 0); break;
-      default: op.acc = accumulator(op); break;
+      case 2:
+        op.acc = exact_acc(op);
+        break;
+      case 3:
+        op.acc = acc_code(u(3), u(2) != 0);
+        break;
+      case 4:
+        op.acc = boundary_acc(op);
+        break;
+      case 5:
+        op.acc = acc_code(252 + u(3), u(2) != 0);
+        break;
+      default:
+        op.acc = accumulator(op);
+        break;
     }
     return op;
   }
@@ -173,10 +187,14 @@ class Gen {
 
   uint8_t scale() {
     switch (pick({70, 20, 5, 5})) {
-      case 0: return static_cast<uint8_t>(107 + u(41));
-      case 1: return static_cast<uint8_t>(u(255));
-      case 2: return static_cast<uint8_t>(u(2) ? u(8) : 247 + u(8));
-      default: return static_cast<uint8_t>(u(256));
+      case 0:
+        return static_cast<uint8_t>(107 + u(41));
+      case 1:
+        return static_cast<uint8_t>(u(255));
+      case 2:
+        return static_cast<uint8_t>(u(2) ? u(8) : 247 + u(8));
+      default:
+        return static_cast<uint8_t>(u(256));
     }
   }
 
@@ -198,7 +216,8 @@ class Gen {
         if (e >= 1 && e <= 254) return acc_code(static_cast<unsigned>(e), u(2) != 0);
         return accumulator(p);
       }
-      default: return u(2) ? 0x80000000u : 0u;
+      default:
+        return u(2) ? 0x80000000u : 0u;
     }
   }
 
@@ -216,7 +235,8 @@ class Gen {
     const int dexp = static_cast<int>(mag >> 23);
     auto make_acc = [&](int e, bool s) { return acc_code(static_cast<unsigned>(std::min(254, std::max(1, e))), s); };
     switch (pick({15, 15, 30, 10, 10, 8, 12})) {
-      case 0: return u(2) ? 0x80000000u : 0u;
+      case 0:
+        return u(2) ? 0x80000000u : 0u;
       case 1:
         if (dot_ok) {
           const int64_t m = static_cast<int64_t>(mag) + static_cast<int64_t>(u(9)) - 4;
@@ -230,9 +250,12 @@ class Gen {
       case 3:
         if (dot_ok) return make_acc(dexp + (u(2) ? 1 : -1) * static_cast<int>(60 + u(41)), u(2) != 0);
         break;
-      case 4: return (u(2) ? 0x80000000u : 0u) | (u(2) << 23) | u(1u << 23);
-      case 5: return make_acc(247 + static_cast<int>(u(8)), u(2) != 0);
-      default: break;
+      case 4:
+        return (u(2) ? 0x80000000u : 0u) | (u(2) << 23) | u(1u << 23);
+      case 5:
+        return make_acc(247 + static_cast<int>(u(8)), u(2) != 0);
+      default:
+        break;
     }
     return static_cast<uint32_t>(rng_());
   }
@@ -266,16 +289,22 @@ void cover(State& s, const Op& op, uint32_t rtl) {
     ++s.cov["path: special input"];
   } else {
     const int shift = static_cast<int>(e) + (e == 0 && man != 0 ? 1 : 0) - op.sa - op.sb + 138;
-    if (shift > kAbove) ++s.cov["path: accumulator above the window"];
-    else if (shift < kBelow && dot_value(op) == 0) ++s.cov["path: zero sum, accumulator below the window"];
-    else ++s.cov["path: regular"];
+    if (shift > kAbove)
+      ++s.cov["path: accumulator above the window"];
+    else if (shift < kBelow && dot_value(op) == 0)
+      ++s.cov["path: zero sum, accumulator below the window"];
+    else
+      ++s.cov["path: regular"];
     if (shift >= kAbove - 2 && shift <= kAbove + 2) ++s.cov["input: shift within 2 of the upper bound"];
     if (shift >= kBelow - 2 && shift <= kBelow + 2) ++s.cov["input: shift within 2 of the lower bound"];
   }
   const uint32_t re = (rtl >> 23) & 0xFF, rman = rtl & 0x7FFFFF;
-  if (re == 0xFF) ++s.cov[rman ? "result: NaN" : "result: infinity"];
-  else if (re == 0 && rman == 0) ++s.cov[rtl >> 31 ? "result: -0" : "result: +0"];
-  else if (re == 0) ++s.cov["result: subnormal"];
+  if (re == 0xFF)
+    ++s.cov[rman ? "result: NaN" : "result: infinity"];
+  else if (re == 0 && rman == 0)
+    ++s.cov[rtl >> 31 ? "result: -0" : "result: +0"];
+  else if (re == 0)
+    ++s.cov["result: subnormal"];
   if (op.sa == 0xFF || op.sb == 0xFF) ++s.cov["input: NaN scale"];
 }
 

@@ -1,6 +1,6 @@
-# Copyright 2026 ETH Zurich and University of Bologna.
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+#
 # SPDX-License-Identifier: Apache-2.0
-
 """Golden vectors from ml_dtypes, gfloat and exact rationals; see docs/validation.md."""
 
 import random
@@ -47,10 +47,10 @@ def round_binary32(q):
     sign = 0x80000000 if q < 0 else 0
     a = abs(q)
     e = a.numerator.bit_length() - a.denominator.bit_length()
-    if Fraction(2) ** e > a:
+    if Fraction(2)**e > a:
         e -= 1
     e = max(e, -126)
-    quantum = Fraction(2) ** (e - 23)
+    quantum = Fraction(2)**(e - 23)
     n, rem = divmod(a, quantum)
     n = int(n)
     if rem > quantum / 2 or (rem == quantum / 2 and n % 2 == 1):
@@ -69,13 +69,13 @@ def self_check(rng):
     for _ in range(200000):
         exp = rng.randint(-160, 140)
         d = rng.uniform(-2.0, 2.0) * 2.0**exp
-        want = int(np.array([d], dtype=np.float64).astype(np.float32).view(np.uint32)[0])
+        want = int(np.array([d], dtype = np.float64).astype(np.float32).view(np.uint32)[0])
         if round_binary32(Fraction(d)) != want:
             raise SystemExit(f"round_binary32 self-check failed for {d!r}")
 
 
 def conv_inputs(dtype, width, rng):
-    codes = np.arange(1 << width, dtype=np.uint8)
+    codes = np.arange(1 << width, dtype = np.uint8)
     vals = codes.view(dtype).astype(np.float64)
     finite = sorted({v for v in vals if np.isfinite(v)})
     xs = list(finite)
@@ -102,7 +102,7 @@ def gen_conv(path, rng):
                 continue
             if width < 8 and np.isnan(f):
                 continue
-            code = int(np.array([f], dtype=np.float32).astype(dtype).view(np.uint8)[0])
+            code = int(np.array([f], dtype = np.float32).astype(dtype).view(np.uint8)[0])
             lines.append("%s %08x %02x" % (name, f32_bits(f), code))
     path.write_text("\n".join(lines) + "\n")
     return len(lines) - 1
@@ -116,9 +116,9 @@ def random_block_values(rng, k):
         if r < 0.1:
             vals.append(0.0)
         elif r < 0.2:
-            vals.append(rng.choice([-1, 1]) * 2.0 ** rng.randint(exp - 30, exp))
+            vals.append(rng.choice([-1, 1]) * 2.0**rng.randint(exp - 30, exp))
         else:
-            vals.append(rng.uniform(-1, 1) * 2.0 ** (exp + rng.randint(-12, 0)))
+            vals.append(rng.uniform(-1, 1) * 2.0**(exp + rng.randint(-12, 0)))
     return [float(np.float32(v)) for v in vals]
 
 
@@ -127,7 +127,7 @@ def gen_blocks(path, rng):
     for name, fi in BLOCK_TYPES.items():
         for _ in range(60):
             vals = random_block_values(rng, fi.k)
-            arr = np.array(vals, dtype=np.float64)
+            arr = np.array(vals, dtype = np.float64)
             scale = gfloat.compute_scale_amax(fi.etype.emax, arr)
             codes = list(gfloat.encode_block(fi, scale, arr / scale, gfloat.RoundMode.TiesToEven))
             xs = " ".join("%08x" % f32_bits(v) for v in vals)
@@ -149,6 +149,7 @@ def gen_dots(path, rng):
         fa, fb = BLOCK_TYPES[na], BLOCK_TYPES[nb]
         n = rng.choice([1, 5, 32, 33, 64, 100])
         wide = rng.random() < 0.5
+
         def operand(fi):
             blocks = (n + fi.k - 1) // fi.k
             lo, hi = (0, 254) if wide else (117, 137)
@@ -160,12 +161,13 @@ def gen_dots(path, rng):
                 if np.isfinite(v):
                     elems.append(c)
             return scales, elems
+
         sa, ea = operand(fa)
         sb, eb = operand(fb)
         total = Fraction(0)
         for i in range(n):
-            xa = Fraction(2) ** (sa[i // fa.k] - 127) * element_value(fa.etype, ea[i])
-            xb = Fraction(2) ** (sb[i // fb.k] - 127) * element_value(fb.etype, eb[i])
+            xa = Fraction(2)**(sa[i // fa.k] - 127) * element_value(fa.etype, ea[i])
+            xb = Fraction(2)**(sb[i // fb.k] - 127) * element_value(fb.etype, eb[i])
             total += xa * xb
         if total == 0:
             continue
@@ -177,7 +179,7 @@ def gen_dots(path, rng):
 
 def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
-    out.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents = True, exist_ok = True)
     warnings.simplefilter("ignore", RuntimeWarning)
     rng = random.Random(20261117)
     self_check(rng)

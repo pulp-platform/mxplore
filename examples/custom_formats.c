@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #include <stdio.h>
 
@@ -12,8 +15,8 @@ static void describe(const char* name, mxp_format f) {
     printf("%-24s rejected: %s\n", name, mxp_status_string(st));
     return;
   }
-  printf("%-24s %2u bits, p=%u, max=%-12g min=%-12g zero=%d -0=%d inf=%d nan=%d\n", name, p.width,
-         p.precision, p.max_value, p.min_value, p.has_zero, p.has_neg_zero, p.has_inf, p.has_nan);
+  printf("%-24s %2u bits, p=%u, max=%-12g min=%-12g zero=%d -0=%d inf=%d nan=%d\n", name, p.width, p.precision,
+         p.max_value, p.min_value, p.has_zero, p.has_neg_zero, p.has_inf, p.has_nan);
 }
 
 int main(void) {

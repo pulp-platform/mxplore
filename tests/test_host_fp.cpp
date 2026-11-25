@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #include <cfenv>
 #include <cfloat>
@@ -41,8 +44,19 @@ uint32_t host_to_f32(double x) {
 }
 
 std::vector<double> samples(std::mt19937_64& rng) {
-  std::vector<double> xs = {0.0, -0.0, FLT_MAX, -FLT_MAX, FLT_MIN, kDenormMin, kDenormMin / 2,
-                            kDenormMin * 1.5, kDenormMin * 0.5000001, HUGE_VAL, -HUGE_VAL, 1e300, 5e-324};
+  std::vector<double> xs = {0.0,
+                            -0.0,
+                            FLT_MAX,
+                            -FLT_MAX,
+                            FLT_MIN,
+                            kDenormMin,
+                            kDenormMin / 2,
+                            kDenormMin * 1.5,
+                            kDenormMin * 0.5000001,
+                            HUGE_VAL,
+                            -HUGE_VAL,
+                            1e300,
+                            5e-324};
   const double half_ulp_max = std::ldexp(1.0, 127 - 24);
   xs.push_back(static_cast<double>(FLT_MAX) + half_ulp_max);
   xs.push_back(std::nextafter(static_cast<double>(FLT_MAX) + half_ulp_max, 0.0));
@@ -61,8 +75,8 @@ std::vector<double> samples(std::mt19937_64& rng) {
     const double d = f;
     const double up = static_cast<double>(std::nextafter(f, HUGE_VALF));
     const double mid = d + (up - d) / 2;
-    for (double x : {d, mid, std::nextafter(mid, -1e308), std::nextafter(mid, 1e308),
-                     std::nextafter(d, -1e308), std::nextafter(d, 1e308)}) {
+    for (double x : {d, mid, std::nextafter(mid, -1e308), std::nextafter(mid, 1e308), std::nextafter(d, -1e308),
+                     std::nextafter(d, 1e308)}) {
       xs.push_back(x);
     }
   }

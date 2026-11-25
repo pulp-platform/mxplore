@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Linting and licensing
+pre-commit
+reuse
+
+# Documentation (the API reference also needs doxygen from the system)
+sphinx
+sphinx-rtd-theme
+myst-parser[linkify]
+sphinx-favicon
+breathe

@@ -1,0 +1,93 @@
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+#
+# SPDX-License-Identifier: Apache-2.0
+
+import os
+import re
+import shutil
+import subprocess
+
+here = os.path.dirname(os.path.abspath(__file__))
+
+with open(os.path.join(here, '..', 'CMakeLists.txt')) as f:
+    version = re.search(r'project\(mxplore VERSION (\S+)', f.read()).group(1)
+
+project = 'MXplore'
+copyright = '2026, ETH Zurich and University of Bologna'
+author = 'ETH Zurich and University of Bologna'
+release = version
+
+# -- General configuration ---------------------------------------------------
+
+extensions = ['myst_parser', 'sphinx_favicon']
+templates_path = ['_templates']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+suppress_warnings = []
+
+myst_enable_extensions = ['dollarmath', 'linkify', 'replacements']
+myst_heading_anchors = 3
+
+# -- API reference: doxygen XML read by Breathe -------------------------------
+
+doxygen = shutil.which('doxygen')
+if doxygen:
+    os.makedirs(os.path.join(here, '_build', 'doxygen'), exist_ok = True)
+    subprocess.run([doxygen, 'Doxyfile'], cwd = here, check = True)
+    extensions.append('breathe')
+    breathe_projects = {'mxplore': os.path.join(here, '_build', 'doxygen', 'xml')}
+    breathe_default_project = 'mxplore'
+    breathe_domain_by_extension = {'h': 'c'}
+elif os.environ.get('GITHUB_ACTIONS'):
+    raise RuntimeError('doxygen is required to build the API reference')
+else:
+    print('doxygen not found: building without the API reference')
+    exclude_patterns.append('api.md')
+    suppress_warnings.append('toc.not_readable')
+
+# -- Options for HTML output -------------------------------------------------
+
+html_theme = 'sphinx_rtd_theme'
+html_theme_options = {
+    'style_nav_header_background': 'white',
+    'logo_only': True,
+}
+html_static_path = ['_static']
+html_logo = '_static/mxplore-logo.png'
+favicons = [
+    {
+        'href': 'mxplore-icon-32.png'
+    },
+    {
+        'href': 'mxplore-icon-64.png'
+    },
+    {
+        'rel': 'apple-touch-icon',
+        'href': 'mxplore-icon-180.png'
+    },
+]
+
+# -- Version selector (pages published per branch and tag, as for Deeploy) ----
+
+branch = None
+try:
+    branch = subprocess.check_output(['git', 'symbolic-ref', '--short', 'HEAD'],
+                                     stderr = subprocess.DEVNULL).decode().strip()
+except (subprocess.CalledProcessError, FileNotFoundError):
+    pass
+
+tag = None
+if not branch:
+    try:
+        tag = subprocess.check_output(['git', 'describe', '--tags', '--exact-match'],
+                                      stderr = subprocess.DEVNULL).decode().strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        pass
+
+docs_url = os.environ.get('MXPLORE_DOCS_URL', 'https://pulp-platform.github.io/mxplore')
+html_context = {
+    'current_version': branch or tag or 'unknown',
+    'versions': [
+        ['main', docs_url],
+        ['devel', docs_url + '/branch/devel'],
+    ],
+}

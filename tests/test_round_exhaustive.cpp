@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 // Brute-force oracle: spec-level decoding plus nearest-neighbour search over the value lattice.
 
@@ -112,9 +115,8 @@ struct FloatOracle {
 
   uint64_t overflow(bool neg, const mxp_rounding& r, uint32_t& fl) const {
     fl |= MXP_FLAG_OVERFLOW | MXP_FLAG_INEXACT;
-    const bool toward = r.overflow == MXP_OVF_SATURATE || r.mode == MXP_RND_TOWARD_ZERO ||
-                        r.mode == MXP_RND_ODD || (r.mode == MXP_RND_UP && neg) ||
-                        (r.mode == MXP_RND_DOWN && !neg);
+    const bool toward = r.overflow == MXP_OVF_SATURATE || r.mode == MXP_RND_TOWARD_ZERO || r.mode == MXP_RND_ODD ||
+                        (r.mode == MXP_RND_UP && neg) || (r.mode == MXP_RND_DOWN && !neg);
     if (!toward && has_inf && (!neg || f.has_sign)) return inf_code | (neg ? sign_bit : 0);
     if (!toward && has_nan) return nan_code;
     return extreme(neg);
@@ -156,8 +158,8 @@ struct FloatOracle {
     }
     if (x > lattice.back().v) return overflow(false, r, fl);
     if (x < lattice.front().v) return overflow(true, r, fl);
-    const auto it = std::lower_bound(lattice.begin(), lattice.end(), x,
-                                     [](const Point& a, double v) { return a.v < v; });
+    const auto it =
+        std::lower_bound(lattice.begin(), lattice.end(), x, [](const Point& a, double v) { return a.v < v; });
     const Point* chosen = &*it;
     if (it->v != x) {
       const Point& hi = *it;
@@ -168,15 +170,28 @@ struct FloatOracle {
       const Point* nearest = dlo < dhi ? &lo : &hi;
       switch (r.mode) {
         case MXP_RND_NEAREST_EVEN:
-          if (dlo != dhi) chosen = nearest;
-          else if (lo.odd != hi.odd) chosen = lo.odd ? &hi : &lo;
-          else chosen = large;
+          if (dlo != dhi)
+            chosen = nearest;
+          else if (lo.odd != hi.odd)
+            chosen = lo.odd ? &hi : &lo;
+          else
+            chosen = large;
           break;
-        case MXP_RND_NEAREST_AWAY: chosen = dlo != dhi ? nearest : large; break;
-        case MXP_RND_TOWARD_ZERO: chosen = small; break;
-        case MXP_RND_UP: chosen = &hi; break;
-        case MXP_RND_DOWN: chosen = &lo; break;
-        default: chosen = lo.odd != hi.odd ? (lo.odd ? &lo : &hi) : small; break;
+        case MXP_RND_NEAREST_AWAY:
+          chosen = dlo != dhi ? nearest : large;
+          break;
+        case MXP_RND_TOWARD_ZERO:
+          chosen = small;
+          break;
+        case MXP_RND_UP:
+          chosen = &hi;
+          break;
+        case MXP_RND_DOWN:
+          chosen = &lo;
+          break;
+        default:
+          chosen = lo.odd != hi.odd ? (lo.odd ? &lo : &hi) : small;
+          break;
       }
       fl |= MXP_FLAG_INEXACT;
       if (f.subnormals && ax < min_normal) fl |= MXP_FLAG_UNDERFLOW;
@@ -195,9 +210,12 @@ struct IntOracle {
   explicit IntOracle(const mxp_format& fmt) : f(fmt) {
     w = f.has_sign + f.man_bits;
     kmax = std::ldexp(1.0, f.man_bits) - 1;
-    if (!f.has_sign) kmin = 0;
-    else if (f.int_encoding == MXP_INT_TWOS_COMPLEMENT && !f.int_symmetric) kmin = -std::ldexp(1.0, w - 1);
-    else kmin = -kmax;
+    if (!f.has_sign)
+      kmin = 0;
+    else if (f.int_encoding == MXP_INT_TWOS_COMPLEMENT && !f.int_symmetric)
+      kmin = -std::ldexp(1.0, w - 1);
+    else
+      kmin = -kmax;
   }
 
   uint64_t encode(double k, bool neg) const {
@@ -229,12 +247,24 @@ struct IntOracle {
       const double small = t > 0 ? lo : hi, large = t > 0 ? hi : lo;
       const bool lo_odd = std::fmod(lo, 2.0) != 0;
       switch (r.mode) {
-        case MXP_RND_NEAREST_EVEN: k = frac < 0.5 ? lo : frac > 0.5 ? hi : (lo_odd ? hi : lo); break;
-        case MXP_RND_NEAREST_AWAY: k = frac < 0.5 ? lo : frac > 0.5 ? hi : large; break;
-        case MXP_RND_TOWARD_ZERO: k = small; break;
-        case MXP_RND_UP: k = hi; break;
-        case MXP_RND_DOWN: k = lo; break;
-        default: k = lo_odd ? lo : hi; break;
+        case MXP_RND_NEAREST_EVEN:
+          k = frac < 0.5 ? lo : frac > 0.5 ? hi : (lo_odd ? hi : lo);
+          break;
+        case MXP_RND_NEAREST_AWAY:
+          k = frac < 0.5 ? lo : frac > 0.5 ? hi : large;
+          break;
+        case MXP_RND_TOWARD_ZERO:
+          k = small;
+          break;
+        case MXP_RND_UP:
+          k = hi;
+          break;
+        case MXP_RND_DOWN:
+          k = lo;
+          break;
+        default:
+          k = lo_odd ? lo : hi;
+          break;
       }
     }
     if (k > kmax || k < kmin) {
@@ -252,8 +282,8 @@ struct IntOracle {
 };
 
 std::vector<double> float_inputs(const FloatOracle& o) {
-  std::vector<double> xs = {0.0, INFINITY, NAN, 1e300, 1e-300, 5e-324, o.max_v * 2, o.min_v / 2,
-                            o.min_v / 4, o.min_v * 0.75, o.min_v * 1.5, o.min_normal * 0.999};
+  std::vector<double> xs = {0.0,         INFINITY,    NAN,         1e300,          1e-300,        5e-324,
+                            o.max_v * 2, o.min_v / 2, o.min_v / 4, o.min_v * 0.75, o.min_v * 1.5, o.min_normal * 0.999};
   const auto& l = o.lattice;
   for (size_t i = 0; i < l.size(); ++i) {
     xs.push_back(l[i].v);
@@ -280,8 +310,7 @@ std::vector<double> int_inputs(const IntOracle& o) {
 }
 
 template <class Oracle>
-void check_format(const mxp_format& f, const Oracle& oracle, const std::vector<double>& xs,
-                  bool allow_wrap) {
+void check_format(const mxp_format& f, const Oracle& oracle, const std::vector<double>& xs, bool allow_wrap) {
   const unsigned width = mxp_format_width(&f);
   for (uint64_t c = 0; c < (1ull << width); ++c) {
     mxt::context() = mxt::fmt("decode code=0x%llx", static_cast<unsigned long long>(c));
@@ -308,8 +337,8 @@ void check_format(const mxp_format& f, const Oracle& oracle, const std::vector<d
     for (int ovf = 0; ovf < ovf_modes; ++ovf) {
       for (int ftz = 0; ftz < 2; ++ftz) {
         for (int zs = MXP_ZERO_IEEE; zs <= MXP_ZERO_POSITIVE; ++zs) {
-          mxp_rounding r = mxp_rounding_make(static_cast<mxp_round_mode>(mode),
-                                             static_cast<mxp_overflow_mode>(ovf), ftz);
+          mxp_rounding r =
+              mxp_rounding_make(static_cast<mxp_round_mode>(mode), static_cast<mxp_overflow_mode>(ovf), ftz);
           r.zero_sign = static_cast<uint8_t>(zs);
           for (double x : xs) {
             mxt::context() = mxt::fmt("x=%a mode=%d ovf=%d ftz=%d zero=%d", x, mode, ovf, ftz, zs);
@@ -337,8 +366,8 @@ void sweep_float() {
             for (int bias : {std_bias, std_bias + 2, std_bias - 3}) {
               const mxp_format f = mxp_format_float(e, m, bias, static_cast<mxp_specials>(sp), sub, sgn);
               const mxp_status st = mxp_format_check(&f);
-              const bool expect_invalid = (sp == MXP_SPECIALS_IEEE && m == 0) ||
-                                          (sp == MXP_SPECIALS_FNUZ && (!sgn || !sub));
+              const bool expect_invalid =
+                  (sp == MXP_SPECIALS_IEEE && m == 0) || (sp == MXP_SPECIALS_FNUZ && (!sgn || !sub));
               if (expect_invalid) {
                 MXT_EQ(st, MXP_ERR_INVALID);
                 continue;
@@ -389,9 +418,8 @@ void sweep_int() {
 }
 
 void ocp_presets() {
-  const mxp_format presets[] = {mxp_fmt_ocp_e5m2(), mxp_fmt_ocp_e4m3(), mxp_fmt_ocp_e3m2(),
-                                mxp_fmt_ocp_e2m3(), mxp_fmt_ocp_e2m1(), mxp_fmt_ocp_e8m0(),
-                                mxp_fmt_e4m3fnuz(), mxp_fmt_e5m2fnuz()};
+  const mxp_format presets[] = {mxp_fmt_ocp_e5m2(), mxp_fmt_ocp_e4m3(), mxp_fmt_ocp_e3m2(), mxp_fmt_ocp_e2m3(),
+                                mxp_fmt_ocp_e2m1(), mxp_fmt_ocp_e8m0(), mxp_fmt_e4m3fnuz(), mxp_fmt_e5m2fnuz()};
   for (const mxp_format& f : presets) {
     const FloatOracle oracle(f);
     check_format(f, oracle, float_inputs(oracle), false);

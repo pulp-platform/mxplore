@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+#
+# SPDX-License-Identifier: Apache-2.0
+
+PROJECT_NAME          = MXplore
+INPUT                 = ../include/mxplore ../models/mxdotp/mxdotp.h ../models/manta/manta.h ../models/mxcore/mxcore.h
+FILE_PATTERNS         = *.h
+OUTPUT_DIRECTORY      = _build/doxygen
+GENERATE_HTML         = NO
+GENERATE_LATEX        = NO
+GENERATE_XML          = YES
+EXTRACT_ALL           = YES
+OPTIMIZE_OUTPUT_FOR_C = YES
+QUIET                 = YES
+WARN_IF_UNDOCUMENTED  = NO

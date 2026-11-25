@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #ifndef MXPLORE_TESTS_DOT_UTIL_HPP
 #define MXPLORE_TESTS_DOT_UTIL_HPP
@@ -48,14 +51,14 @@ inline uint32_t random_finite_code(const mxp_format& f, std::mt19937& rng) {
   }
 }
 
-inline MxVec random_vec(const mxp_block_format& bf, size_t n, std::mt19937& rng, int scale_lo,
-                        int scale_hi) {
+inline MxVec random_vec(const mxp_block_format& bf, size_t n, std::mt19937& rng, int scale_lo, int scale_hi) {
   MxVec v;
   v.bf = bf;
   v.ecodes.resize(n);
   v.scodes.resize(mxp_block_count(&bf, n));
   for (auto& c : v.ecodes) c = random_finite_code(bf.elem, rng);
-  for (auto& s : v.scodes) s = static_cast<uint32_t>(127 + scale_lo + static_cast<int>(rng() % (scale_hi - scale_lo + 1)));
+  for (auto& s : v.scodes)
+    s = static_cast<uint32_t>(127 + scale_lo + static_cast<int>(rng() % (scale_hi - scale_lo + 1)));
   v.pack();
   return v;
 }

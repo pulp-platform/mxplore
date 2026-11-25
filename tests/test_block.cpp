@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #include <cmath>
 #include <limits>
@@ -115,8 +118,7 @@ void test_scale_rules() {
   MXT_EQ(mxp_select_scale(&big, &cfg, std::ldexp(1.0, 200), &code, nullptr), MXP_OK);
   MXT_EQ(code, 255u);
   MXT_EQ(mxp_select_scale(&big, &cfg, -1.0, &code, nullptr), MXP_ERR_INVALID);
-  MXT_EQ(mxp_select_scale(&big, &cfg, std::numeric_limits<double>::infinity(), &code, nullptr),
-         MXP_ERR_INVALID);
+  MXT_EQ(mxp_select_scale(&big, &cfg, std::numeric_limits<double>::infinity(), &code, nullptr), MXP_ERR_INVALID);
 }
 
 void test_quantize_fp4() {
@@ -206,9 +208,8 @@ void test_non_pow2_scale() {
 }
 
 void test_round_trip() {
-  const mxp_block_format formats[] = {mxp_bfmt_ocp_mxfp8_e5m2(), mxp_bfmt_ocp_mxfp8_e4m3(),
-                                      mxp_bfmt_ocp_mxfp6_e3m2(), mxp_bfmt_ocp_mxfp6_e2m3(),
-                                      mxp_bfmt_ocp_mxfp4_e2m1(), mxp_bfmt_ocp_mxint8()};
+  const mxp_block_format formats[] = {mxp_bfmt_ocp_mxfp8_e5m2(), mxp_bfmt_ocp_mxfp8_e4m3(), mxp_bfmt_ocp_mxfp6_e3m2(),
+                                      mxp_bfmt_ocp_mxfp6_e2m3(), mxp_bfmt_ocp_mxfp4_e2m1(), mxp_bfmt_ocp_mxint8()};
   std::mt19937 rng(11);
   for (const mxp_block_format& bf : formats) {
     const unsigned ew = mxp_format_width(&bf.elem);
@@ -242,7 +243,8 @@ void test_round_trip() {
     MXT_EQ(q.flags, 0u);
     std::vector<uint8_t> e32(e.size()), s32(s.size());
     const mxp_quant_cfg cfg = mxp_quant_cfg_ocp();
-    MXT_EQ(mxp_quantize_f32(&bf, &cfg, vals32.data(), n, e32.data(), e32.size(), s32.data(), s32.size(), nullptr), MXP_OK);
+    MXT_EQ(mxp_quantize_f32(&bf, &cfg, vals32.data(), n, e32.data(), e32.size(), s32.data(), s32.size(), nullptr),
+           MXP_OK);
     MXT_CHECK(e32 == e);
     MXT_CHECK(s32 == s);
   }

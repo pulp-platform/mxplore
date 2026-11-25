@@ -1,8 +1,12 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #include <cmath>
 #include <limits>
+#include <string>
 
 #include "harness.hpp"
 #include "mxplore/mxplore.h"
@@ -263,6 +267,7 @@ void test_small_formats() {
 }  // namespace
 
 int main() {
+  MXT_EQ(std::string(mxp_version_string()), std::string(MXP_PROJECT_VERSION));
   test_ocp_tables();
   test_props();
   test_validation();

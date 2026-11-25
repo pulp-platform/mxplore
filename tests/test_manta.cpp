@@ -1,7 +1,10 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
-// The MANTA model against RTL vectors, its quantizer against MXplore's OCP quantizer (models/manta/VALIDATION.md).
+// The MANTA model against RTL vectors, its quantizer against MXplore's OCP quantizer (docs/models/manta.md).
 
 #include <cstring>
 #include <fstream>

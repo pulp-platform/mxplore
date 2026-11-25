@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #include <stdio.h>
 
@@ -21,12 +24,9 @@ static int run(const char* name, mxp_block_format bf) {
     return 1;
   }
   printf("%s: scale code 0x%02x, flags inexact=%d overflow=%d underflow=%d\n", name, scales[0],
-         (flags & MXP_FLAG_INEXACT) != 0, (flags & MXP_FLAG_OVERFLOW) != 0,
-         (flags & MXP_FLAG_UNDERFLOW) != 0);
+         (flags & MXP_FLAG_INEXACT) != 0, (flags & MXP_FLAG_OVERFLOW) != 0, (flags & MXP_FLAG_UNDERFLOW) != 0);
   for (i = 0; i < 6; ++i) printf("  %8.4f -> code 0x%02x -> %8.4f\n", x[i], codes[i], y[i]);
   return 0;
 }
 
-int main(void) {
-  return run("MXFP4 (E2M1)", mxp_bfmt_ocp_mxfp4_e2m1()) | run("MXINT8", mxp_bfmt_ocp_mxint8());
-}
+int main(void) { return run("MXFP4 (E2M1)", mxp_bfmt_ocp_mxfp4_e2m1()) | run("MXINT8", mxp_bfmt_ocp_mxint8()); }

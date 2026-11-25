@@ -1,4 +1,5 @@
-# Copyright 2026 ETH Zurich and University of Bologna.
+# SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+#
 # SPDX-License-Identifier: Apache-2.0
 
 add_library(mxplore_models mxdotp/mxdotp.cpp manta/manta.cpp mxcore/mxcore.cpp)

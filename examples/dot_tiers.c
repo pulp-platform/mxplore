@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #include <stdio.h>
 #include <string.h>
@@ -54,9 +57,9 @@ int main(void) {
     dp.acc_rounding = mxp_rounding_ieee();
     dp.group = groups[i];
     if (mxp_dot_datapath(&dp, &a, &b, N, 0, &acc, NULL) != MXP_OK) return 1;
-    printf("tier 2  FP32 accumulator, %2u products/step: 0x%08x  %.9g  (%+d ulp)\n", groups[i],
-           (unsigned)acc, as_double(acc), (int)((int32_t)acc - (int32_t)exact));
+    printf("tier 2  FP32 accumulator, %2u products/step: 0x%08x  %.9g  (%+d ulp)\n", groups[i], (unsigned)acc,
+           as_double(acc), (int)((int32_t)acc - (int32_t)exact));
   }
-  printf("tier 3  hardware models: none validated yet (see models/README.md)\n");
+  printf("tier 3  hardware models: models/ (cvfpu MXDOTP, MANTA, MXCore), validated against their RTL\n");
   return 0;
 }

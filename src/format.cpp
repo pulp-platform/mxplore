@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #include <cmath>
 
@@ -106,8 +109,7 @@ mxp_status make_info(const mxp_format* f, Info* out) {
 }
 
 mxp_status check_rounding(const Info& in, const mxp_rounding& r) {
-  if (r.mode > MXP_RND_ODD || r.overflow > MXP_OVF_WRAP || r.flush_subnormals > 1 ||
-      r.zero_sign > MXP_ZERO_POSITIVE) {
+  if (r.mode > MXP_RND_ODD || r.overflow > MXP_OVF_WRAP || r.flush_subnormals > 1 || r.zero_sign > MXP_ZERO_POSITIVE) {
     return MXP_ERR_INVALID;
   }
   if (r.overflow == MXP_OVF_WRAP && (in.is_float || (in.f.has_sign && !in.twos))) {
@@ -123,8 +125,7 @@ using mxp::Value;
 
 extern "C" {
 
-mxp_rounding mxp_rounding_make(mxp_round_mode mode, mxp_overflow_mode overflow,
-                               int flush_subnormals) {
+mxp_rounding mxp_rounding_make(mxp_round_mode mode, mxp_overflow_mode overflow, int flush_subnormals) {
   mxp_rounding r;
   r.mode = static_cast<uint8_t>(mode);
   r.overflow = static_cast<uint8_t>(overflow);
@@ -133,29 +134,35 @@ mxp_rounding mxp_rounding_make(mxp_round_mode mode, mxp_overflow_mode overflow,
   return r;
 }
 
-mxp_rounding mxp_rounding_ieee(void) {
-  return mxp_rounding_make(MXP_RND_NEAREST_EVEN, MXP_OVF_SPECIAL, 0);
-}
+mxp_rounding mxp_rounding_ieee(void) { return mxp_rounding_make(MXP_RND_NEAREST_EVEN, MXP_OVF_SPECIAL, 0); }
 
-mxp_rounding mxp_rounding_saturate(void) {
-  return mxp_rounding_make(MXP_RND_NEAREST_EVEN, MXP_OVF_SATURATE, 0);
-}
+mxp_rounding mxp_rounding_saturate(void) { return mxp_rounding_make(MXP_RND_NEAREST_EVEN, MXP_OVF_SATURATE, 0); }
 
 const char* mxp_status_string(mxp_status status) {
   switch (status) {
-    case MXP_OK: return "ok";
-    case MXP_ERR_NULL: return "null pointer";
-    case MXP_ERR_INVALID: return "invalid argument";
-    case MXP_ERR_UNSUPPORTED: return "unsupported configuration";
-    case MXP_ERR_BUFFER: return "buffer too small";
+    case MXP_OK:
+      return "ok";
+    case MXP_ERR_NULL:
+      return "null pointer";
+    case MXP_ERR_INVALID:
+      return "invalid argument";
+    case MXP_ERR_UNSUPPORTED:
+      return "unsupported configuration";
+    case MXP_ERR_BUFFER:
+      return "buffer too small";
   }
   return "unknown status";
 }
 
-const char* mxp_version_string(void) { return "0.1.0"; }
+#define MXP_STR_(x) #x
+#define MXP_STR(x) MXP_STR_(x)
 
-mxp_format mxp_format_float(unsigned exp_bits, unsigned man_bits, int bias,
-                            mxp_specials specials, int subnormals, int has_sign) {
+const char* mxp_version_string(void) {
+  return MXP_STR(MXPLORE_VERSION_MAJOR) "." MXP_STR(MXPLORE_VERSION_MINOR) "." MXP_STR(MXPLORE_VERSION_PATCH);
+}
+
+mxp_format mxp_format_float(unsigned exp_bits, unsigned man_bits, int bias, mxp_specials specials, int subnormals,
+                            int has_sign) {
   mxp_format f{};
   f.kind = MXP_KIND_FLOAT;
   f.has_sign = has_sign ? 1 : 0;
@@ -167,8 +174,7 @@ mxp_format mxp_format_float(unsigned exp_bits, unsigned man_bits, int bias,
   return f;
 }
 
-mxp_format mxp_format_int(unsigned width, int lsb_exp, int has_sign, mxp_int_encoding encoding,
-                          int symmetric) {
+mxp_format mxp_format_int(unsigned width, int lsb_exp, int has_sign, mxp_int_encoding encoding, int symmetric) {
   mxp_format f{};
   f.kind = MXP_KIND_INT;
   f.has_sign = has_sign ? 1 : 0;
@@ -241,8 +247,7 @@ mxp_status mxp_decode(const mxp_format* f, uint64_t code, mxp_unpacked* out) {
   return MXP_OK;
 }
 
-mxp_status mxp_encode(const mxp_format* f, mxp_unpacked value, mxp_rounding rounding,
-                      uint64_t* code, uint32_t* flags) {
+mxp_status mxp_encode(const mxp_format* f, mxp_unpacked value, mxp_rounding rounding, uint64_t* code, uint32_t* flags) {
   Info in;
   mxp_status st = mxp::make_info(f, &in);
   if (st != MXP_OK) return st;
@@ -265,16 +270,22 @@ mxp_status mxp_to_double(const mxp_format* f, uint64_t code, double* out) {
   if (st != MXP_OK) return st;
   if (!out) return MXP_ERR_NULL;
   switch (u.cls) {
-    case MXP_CLASS_NAN: *out = std::nan(""); break;
-    case MXP_CLASS_INF: *out = u.sign ? -HUGE_VAL : HUGE_VAL; break;
-    case MXP_CLASS_ZERO: *out = u.sign ? -0.0 : 0.0; break;
-    default: *out = std::ldexp(u.sign ? -static_cast<double>(u.sig) : static_cast<double>(u.sig), u.exp);
+    case MXP_CLASS_NAN:
+      *out = std::nan("");
+      break;
+    case MXP_CLASS_INF:
+      *out = u.sign ? -HUGE_VAL : HUGE_VAL;
+      break;
+    case MXP_CLASS_ZERO:
+      *out = u.sign ? -0.0 : 0.0;
+      break;
+    default:
+      *out = std::ldexp(u.sign ? -static_cast<double>(u.sig) : static_cast<double>(u.sig), u.exp);
   }
   return MXP_OK;
 }
 
-mxp_status mxp_from_double(const mxp_format* f, double x, mxp_rounding rounding, uint64_t* code,
-                           uint32_t* flags) {
+mxp_status mxp_from_double(const mxp_format* f, double x, mxp_rounding rounding, uint64_t* code, uint32_t* flags) {
   const Value v = mxp::value_from_double(x);
   mxp_unpacked u;
   u.cls = static_cast<uint8_t>(v.cls);
@@ -284,8 +295,8 @@ mxp_status mxp_from_double(const mxp_format* f, double x, mxp_rounding rounding,
   return mxp_encode(f, u, rounding, code, flags);
 }
 
-mxp_status mxp_convert(const mxp_format* from, uint64_t code, const mxp_format* to,
-                       mxp_rounding rounding, uint64_t* out, uint32_t* flags) {
+mxp_status mxp_convert(const mxp_format* from, uint64_t code, const mxp_format* to, mxp_rounding rounding,
+                       uint64_t* out, uint32_t* flags) {
   mxp_unpacked u;
   mxp_status st = mxp_decode(from, code, &u);
   if (st != MXP_OK) return st;

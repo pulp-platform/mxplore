@@ -1,9 +1,13 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include "mxplore/dot.h"
 
 #include "block.hpp"
 #include "exact_sum.hpp"
-#include "mxplore/dot.h"
 
 namespace mxp {
 namespace {
@@ -82,9 +86,8 @@ using mxp::Value;
 
 extern "C" {
 
-mxp_status mxp_dot_exact(const mxp_mx_operand* a, const mxp_mx_operand* b, size_t n,
-                         const mxp_format* addend_fmt, uint64_t addend_code,
-                         const mxp_format* out_fmt, mxp_rounding rounding, uint64_t* out_code,
+mxp_status mxp_dot_exact(const mxp_mx_operand* a, const mxp_mx_operand* b, size_t n, const mxp_format* addend_fmt,
+                         uint64_t addend_code, const mxp_format* out_fmt, mxp_rounding rounding, uint64_t* out_code,
                          uint32_t* flags) {
   mxp::Operand x, y;
   mxp_status st = x.load(a, n);
@@ -116,9 +119,8 @@ mxp_status mxp_dot_exact(const mxp_mx_operand* a, const mxp_mx_operand* b, size_
   return MXP_OK;
 }
 
-mxp_status mxp_dot_datapath(const mxp_datapath* dp, const mxp_mx_operand* a,
-                            const mxp_mx_operand* b, size_t n, uint64_t acc_in,
-                            uint64_t* acc_out, uint32_t* flags) {
+mxp_status mxp_dot_datapath(const mxp_datapath* dp, const mxp_mx_operand* a, const mxp_mx_operand* b, size_t n,
+                            uint64_t acc_in, uint64_t* acc_out, uint32_t* flags) {
   if (!dp || !acc_out) return MXP_ERR_NULL;
   if (dp->round_groups > 1 || dp->daz > 1) return MXP_ERR_INVALID;
   Info acc_fmt, grp_fmt{};

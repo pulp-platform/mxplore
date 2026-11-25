@@ -1,5 +1,9 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 #include "mxcore/mxcore.h"
 
 #include "mxdotp/mxdotp_core.hpp"
@@ -34,8 +38,7 @@ uint8_t element(const OutFormat& f, bool fp4, uint8_t scale, uint32_t x) {
   if (shift == 0) {
     const int fe = se + f.bias + static_cast<int>((rm >> (f.man + 1)) & 1);
     const uint32_t frac = rm & (lead - 1);
-    const bool reserved = fp4 ? fe > f.emax + f.bias
-                              : f.man == 3 ? (fe > 15 || (fe == 15 && frac == 7)) : fe >= 31;
+    const bool reserved = fp4 ? fe > f.emax + f.bias : f.man == 3 ? (fe > 15 || (fe == 15 && frac == 7)) : fe >= 31;
     if (reserved) return sign | f.ovf;
     return sign | static_cast<uint8_t>((static_cast<uint32_t>(fe) << f.man) | frac);
   }
@@ -49,8 +52,9 @@ extern "C" mxp_status mxp_mxcore_dotp(mxp_mxcore_src src, mxp_round_mode mode, c
                                       uint8_t scale_a, uint8_t scale_b, uint32_t acc, uint32_t* result) {
   if (!a || !b || !result) return MXP_ERR_NULL;
   if (src > MXP_MXCORE_FP4 || mode > MXP_RND_ODD) return MXP_ERR_INVALID;
-  const mxp_mxdotp_src s = src == MXP_MXCORE_FP8 ? MXP_MXDOTP_FP8 : src == MXP_MXCORE_FP8ALT ? MXP_MXDOTP_FP8ALT
-                                                                                             : MXP_MXDOTP_FP4;
+  const mxp_mxdotp_src s = src == MXP_MXCORE_FP8      ? MXP_MXDOTP_FP8
+                           : src == MXP_MXCORE_FP8ALT ? MXP_MXDOTP_FP8ALT
+                                                      : MXP_MXDOTP_FP4;
   return mxp_models::mxdotp_compute(s, false, mode, a, b, src == MXP_MXCORE_FP4 ? 64 : 32, kAboveWindow, scale_a,
                                     scale_b, acc, result, nullptr);
 }
@@ -80,6 +84,7 @@ extern "C" mxp_status mxp_mxcore_quantize(mxp_mxcore_out fmt, int poison, const 
 }
 
 extern "C" uint16_t mxp_mxcore_to_bf16(uint32_t fp32) {
-  if (((fp32 >> 23) & 0xFF) == 0xFF && (fp32 & 0x7FFFFF)) return static_cast<uint16_t>(((fp32 >> 16) & 0x8000) | 0x7FC0);
+  if (((fp32 >> 23) & 0xFF) == 0xFF && (fp32 & 0x7FFFFF))
+    return static_cast<uint16_t>(((fp32 >> 16) & 0x8000) | 0x7FC0);
   return static_cast<uint16_t>((fp32 + 0x7FFFu + ((fp32 >> 16) & 1)) >> 16);
 }

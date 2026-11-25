@@ -1,5 +1,8 @@
-// Copyright 2026 ETH Zurich and University of Bologna.
-// SPDX-License-Identifier: Apache-2.0
+/*
+ * SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 #include <cfenv>
 #include <cfloat>
@@ -20,8 +23,8 @@ uint32_t f32_bits(float f) {
   return b;
 }
 
-uint64_t dot_exact(const MxVec& a, const MxVec& b, const mxp_format& out, mxp_rounding r,
-                   uint32_t* fl = nullptr, const mxp_format* add_fmt = nullptr, uint64_t add = 0) {
+uint64_t dot_exact(const MxVec& a, const MxVec& b, const mxp_format& out, mxp_rounding r, uint32_t* fl = nullptr,
+                   const mxp_format* add_fmt = nullptr, uint64_t add = 0) {
   const mxp_mx_operand x = a.op(), y = b.op();
   uint64_t code = ~0ull;
   MXT_EQ(mxp_dot_exact(&x, &y, a.ecodes.size(), add_fmt, add, &out, r, &code, fl), MXP_OK);
@@ -39,9 +42,8 @@ double exact_double_sum(const MxVec& a, const MxVec& b) {
 
 void single_block_vs_host() {
   std::mt19937 rng(1);
-  const mxp_block_format fmts[] = {mxp_bfmt_ocp_mxfp8_e4m3(), mxp_bfmt_ocp_mxfp6_e3m2(),
-                                   mxp_bfmt_ocp_mxfp6_e2m3(), mxp_bfmt_ocp_mxfp4_e2m1(),
-                                   mxp_bfmt_ocp_mxint8()};
+  const mxp_block_format fmts[] = {mxp_bfmt_ocp_mxfp8_e4m3(), mxp_bfmt_ocp_mxfp6_e3m2(), mxp_bfmt_ocp_mxfp6_e2m3(),
+                                   mxp_bfmt_ocp_mxfp4_e2m1(), mxp_bfmt_ocp_mxint8()};
   const mxp_format b32 = mxp_fmt_binary32(), b64 = mxp_fmt_binary64();
   long cases = 0;
   for (const auto& fa : fmts) {
@@ -90,8 +92,8 @@ void multi_block_vs_host() {
 
 void datapath_group1_vs_fmaf() {
   std::mt19937 rng(3);
-  const mxp_block_format fmts[] = {mxp_bfmt_ocp_mxfp8_e4m3(), mxp_bfmt_ocp_mxfp8_e5m2(),
-                                   mxp_bfmt_ocp_mxfp4_e2m1(), mxp_bfmt_ocp_mxint8()};
+  const mxp_block_format fmts[] = {mxp_bfmt_ocp_mxfp8_e4m3(), mxp_bfmt_ocp_mxfp8_e5m2(), mxp_bfmt_ocp_mxfp4_e2m1(),
+                                   mxp_bfmt_ocp_mxint8()};
   mxp_datapath dp{};
   dp.acc = mxp_fmt_binary32();
   dp.acc_rounding = mxp_rounding_ieee();
@@ -101,7 +103,8 @@ void datapath_group1_vs_fmaf() {
       const size_t n = 1 + rng() % 100;
       const MxVec a = mxt::random_vec(f, n, rng, -20, 20);
       const MxVec b = mxt::random_vec(f, n, rng, -20, 20);
-      float acc = std::ldexp(static_cast<float>(static_cast<int>(rng() % 2001) - 1000), static_cast<int>(rng() % 21) - 10);
+      float acc =
+          std::ldexp(static_cast<float>(static_cast<int>(rng() % 2001) - 1000), static_cast<int>(rng() % 21) - 10);
       const uint32_t acc0 = f32_bits(acc);
       for (size_t i = 0; i < n; ++i) {
         acc = std::fmaf(static_cast<float>(a.value(i)), static_cast<float>(b.value(i)), acc);
@@ -151,7 +154,8 @@ void special_values() {
   uint32_t fl = 0;
   MXT_EQ(dot_exact(from_codes(e5, {0x3C, 0x3C}, {255}), one, b32, ieee, &fl), 0x7FC00000u);
   MXT_EQ(fl, 0u);
-  MXT_EQ(dot_exact(from_codes(e5, {0x7C, 0x00}, {127}), from_codes(e5, {0x00, 0x3C}, {127}), b32, ieee, &fl), 0x7FC00000u);
+  MXT_EQ(dot_exact(from_codes(e5, {0x7C, 0x00}, {127}), from_codes(e5, {0x00, 0x3C}, {127}), b32, ieee, &fl),
+         0x7FC00000u);
   MXT_EQ(fl, static_cast<uint32_t>(MXP_FLAG_INVALID));
   fl = 0;
   MXT_EQ(dot_exact(from_codes(e5, {0x7C, 0xFC}, {127}), one, b32, ieee, &fl), 0x7FC00000u);
@@ -161,14 +165,16 @@ void special_values() {
   const mxp_format e4m3 = mxp_fmt_ocp_e4m3();
   MXT_EQ(dot_exact(from_codes(e5, {0xFC, 0x3C}, {127}), one, e4m3, ieee), 0x7Fu);
   MXT_EQ(dot_exact(from_codes(e5, {0xFC, 0x3C}, {127}), one, e4m3, mxp_rounding_saturate()), 0xFEu);
-  MXT_EQ(dot_exact(from_codes(e5, {0x7B, 0x7B}, {254}), from_codes(e5, {0x7B, 0x7B}, {254}), b32, ieee, &fl), 0x7F800000u);
+  MXT_EQ(dot_exact(from_codes(e5, {0x7B, 0x7B}, {254}), from_codes(e5, {0x7B, 0x7B}, {254}), b32, ieee, &fl),
+         0x7F800000u);
 
   const MxVec negz = from_codes(e5, {0x80, 0x80}, {127});
   const MxVec posz = from_codes(e5, {0x00, 0x00}, {127});
   MXT_EQ(dot_exact(negz, posz, b32, ieee), 0x80000000u);
   MXT_EQ(dot_exact(negz, negz, b32, ieee), 0x00000000u);
   MXT_EQ(dot_exact(from_codes(e5, {0x80, 0x00}, {127}), posz, b32, ieee), 0x00000000u);
-  MXT_EQ(dot_exact(from_codes(e5, {0x80, 0x00}, {127}), posz, b32, mxp_rounding_make(MXP_RND_DOWN, MXP_OVF_SPECIAL, 0)), 0x80000000u);
+  MXT_EQ(dot_exact(from_codes(e5, {0x80, 0x00}, {127}), posz, b32, mxp_rounding_make(MXP_RND_DOWN, MXP_OVF_SPECIAL, 0)),
+         0x80000000u);
   const MxVec cancel = from_codes(e5, {0x3C, 0xBC}, {127});
   MXT_EQ(dot_exact(cancel, one, b32, ieee), 0x00000000u);
   MXT_EQ(dot_exact(cancel, one, b32, mxp_rounding_make(MXP_RND_DOWN, MXP_OVF_SPECIAL, 0)), 0x80000000u);
@@ -265,12 +271,18 @@ std::pair<uint32_t, uint32_t> scale_pair(std::mt19937& rng) {
 uint32_t acc_code(std::mt19937& rng) {
   const uint32_t s = (rng() & 1u) << 31, m = rng() & 0x7FFFFFu;
   switch (rng() % 12) {
-    case 0: return s;
-    case 1: return s | m;
-    case 2: return s | (1u + rng() % 3) << 23 | m;
-    case 3: return s | (252u + rng() % 3) << 23 | m;
-    case 4: return rng() % 4 ? s | 0x7F800000u : 0x7FC00000u;
-    default: return s | (1u + rng() % 254) << 23 | m;
+    case 0:
+      return s;
+    case 1:
+      return s | m;
+    case 2:
+      return s | (1u + rng() % 3) << 23 | m;
+    case 3:
+      return s | (252u + rng() % 3) << 23 | m;
+    case 4:
+      return rng() % 4 ? s | 0x7F800000u : 0x7FC00000u;
+    default:
+      return s | (1u + rng() % 254) << 23 | m;
   }
 }
 
@@ -282,8 +294,10 @@ void datapath_group_rounding_vs_host() {
   const struct {
     mxp_round_mode mode;
     int fe;
-  } modes[] = {{MXP_RND_NEAREST_EVEN, FE_TONEAREST}, {MXP_RND_TOWARD_ZERO, FE_TOWARDZERO},
-               {MXP_RND_UP, FE_UPWARD}, {MXP_RND_DOWN, FE_DOWNWARD}};
+  } modes[] = {{MXP_RND_NEAREST_EVEN, FE_TONEAREST},
+               {MXP_RND_TOWARD_ZERO, FE_TOWARDZERO},
+               {MXP_RND_UP, FE_UPWARD},
+               {MXP_RND_DOWN, FE_DOWNWARD}};
   long dots = 0;
   for (const auto& m : modes) {
     for (unsigned bits = 0; bits < 32; ++bits) {
@@ -331,16 +345,18 @@ void datapath_group_rounding_vs_host() {
         if (want == 0) ++stats.zeros;
         const mxp_mx_operand x = a.op(), y = b.op();
         uint64_t got = ~0ull;
-        mxt::context() = mxt::fmt("mode=%d cfg=%u k=%u blocks=%zu acc0=0x%08x", static_cast<int>(m.mode), bits, k, blocks, acc0);
+        mxt::context() =
+            mxt::fmt("mode=%d cfg=%u k=%u blocks=%zu acc0=0x%08x", static_cast<int>(m.mode), bits, k, blocks, acc0);
         MXT_EQ(mxp_dot_datapath(&dp, &x, &y, n, acc0, &got, nullptr), MXP_OK);
         MXT_EQ(got, static_cast<uint64_t>(want));
         ++dots;
       }
     }
   }
-  std::printf("group-rounding host dots: %ld (group saturations %ld, group flushes %ld, add flushes %ld, "
-              "DAZ reads %ld, +0 results %ld, overflows %ld)\n",
-              dots, stats.saturated, stats.flushed, stats.add_flushed, stats.daz, stats.zeros, stats.overflows);
+  std::printf(
+      "group-rounding host dots: %ld (group saturations %ld, group flushes %ld, add flushes %ld, "
+      "DAZ reads %ld, +0 results %ld, overflows %ld)\n",
+      dots, stats.saturated, stats.flushed, stats.add_flushed, stats.daz, stats.zeros, stats.overflows);
 }
 
 void datapath_config_checks() {
