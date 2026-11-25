@@ -31,25 +31,28 @@ The [pre-commit](https://pre-commit.com) hooks format C and C++ with `clang-form
 120 columns), Python with `yapf` and `isort`, and shell scripts with `shfmt`. They check YAML
 with `yamllint`. Keep comments to one line and add a `///` comment to each public API declaration.
 
-Install the tools and the git hook, which runs before each push:
+Use Python 3.11 or newer to install the tools in a virtual environment. The Git hook runs before
+each push:
 
 ```sh
-pip install -r requirements-dev.txt
-pre-commit install --hook-type pre-push
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/pre-commit install --hook-type pre-push
 ```
 
 You can also run all checks by hand:
 
 ```sh
-pre-commit run --all-files
+.venv/bin/pre-commit run --all-files
 ```
 
 ## Documentation
 
-Install Doxygen to generate the API reference, then build the HTML with Sphinx:
+Install Doxygen to generate the API reference, then build the HTML with Sphinx from the same
+virtual environment:
 
 ```sh
-sphinx-build docs docs/_build
+.venv/bin/sphinx-build docs docs/_build
 ```
 
 Open `docs/_build/index.html`. If Doxygen is outside your `PATH`, set `DOXYGEN` to its executable.

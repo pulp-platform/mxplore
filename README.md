@@ -21,7 +21,7 @@ University of Bologna.
 ```sh
 cmake -S . -B build
 cmake --build build -j
-ctest --test-dir build --output-on-failure
+(cd build && ctest --output-on-failure)
 ./build/examples/quantize
 ```
 
@@ -31,11 +31,12 @@ See the [quickstart](docs/getting_started.md) for requirements and CMake integra
 ## Documentation
 
 Browse the [documentation](docs/index.md) for format and arithmetic behavior and supported
-hardware configurations. To build the HTML locally, install Doxygen and run:
+hardware configurations. To build the HTML locally, install Doxygen and use Python 3.11 or newer:
 
 ```sh
-pip install -r requirements-dev.txt
-sphinx-build docs docs/_build
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/sphinx-build docs docs/_build
 ```
 
 Open `docs/_build/index.html` to read the docs and the generated C API reference.

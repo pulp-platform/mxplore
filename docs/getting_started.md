@@ -13,7 +13,7 @@ Run these commands from the repository root:
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-ctest --test-dir build --output-on-failure
+(cd build && ctest --output-on-failure)
 ./build/examples/quantize
 ```
 

@@ -46,7 +46,7 @@ The model covers one processing element's dot-product arithmetic and the output 
 Data movement, tiling, bias preload, register programming, and timing are outside its scope.
 This configuration has no INT8 or FP6 input or BF16 accumulator.
 
-Run `ctest --test-dir build -R test_mxcore` to check the saved vectors. Use the Questa
+Run `(cd build && ctest -R test_mxcore)` to check the saved vectors. Use the Questa
 testbenches to compare the dot-product and block quantizer against the RTL:
 
 ```sh

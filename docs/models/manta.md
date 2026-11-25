@@ -41,5 +41,5 @@ MANTA hardware requires the inner dimension to be a multiple of four and support
 blocks along that dimension. The model implements the arithmetic for block sizes 8–255.
 Tiling, memory layout, register programming, and timing are outside its scope.
 
-Run `ctest --test-dir build -R test_manta` to check the model against the repository's RTL vectors.
+Run `(cd build && ctest -R test_manta)` to check the model against the repository's RTL vectors.
 The hardware testbench is internal.

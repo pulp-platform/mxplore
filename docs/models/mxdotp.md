@@ -46,7 +46,7 @@ The model covers this configuration's arithmetic. Other cvfpu configurations, op
 decoding and operand NaN-boxing checks in `fpnew_top`, and stochastic rounding are outside its
 scope.
 
-Run `ctest --test-dir build -R test_mxdotp` to check the saved RTL vectors. To run the RTL
+Run `(cd build && ctest -R test_mxdotp)` to check the saved RTL vectors. To run the RTL
 testbench itself, use Questa:
 
 ```sh

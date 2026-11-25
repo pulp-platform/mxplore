@@ -66,28 +66,26 @@ favicons = [
     },
 ]
 
-# -- Version selector (pages published per branch and tag, as for Deeploy) ----
+# -- Version selector -------------------------------------------------------
 
-branch = None
-try:
-    branch = subprocess.check_output(['git', 'symbolic-ref', '--short', 'HEAD'],
-                                     stderr = subprocess.DEVNULL).decode().strip()
-except (subprocess.CalledProcessError, FileNotFoundError):
-    pass
-
-tag = None
-if not branch:
+current_version = os.environ.get('MXPLORE_DOCS_VERSION')
+if not current_version:
     try:
-        tag = subprocess.check_output(['git', 'describe', '--tags', '--exact-match'],
-                                      stderr = subprocess.DEVNULL).decode().strip()
+        current_version = subprocess.check_output(['git', 'symbolic-ref', '--short', 'HEAD'],
+                                                  stderr = subprocess.DEVNULL).decode().strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        pass
+if not current_version:
+    try:
+        current_version = subprocess.check_output(['git', 'describe', '--tags', '--exact-match'],
+                                                  stderr = subprocess.DEVNULL).decode().strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
         pass
 
-docs_url = os.environ.get('MXPLORE_DOCS_URL', 'https://pulp-platform.github.io/mxplore')
+docs_url = os.environ.get('MXPLORE_DOCS_URL', 'https://pulp-platform.github.io/mxplore').rstrip('/')
+versions = os.environ.get('MXPLORE_DOCS_VERSIONS', f'main devel v{version}').split()
+branch_urls = {'main': docs_url, 'devel': docs_url + '/branch/devel'}
 html_context = {
-    'current_version': branch or tag or 'unknown',
-    'versions': [
-        ['main', docs_url],
-        ['devel', docs_url + '/branch/devel'],
-    ],
+    'current_version': current_version or 'unknown',
+    'versions': [[ref, branch_urls.get(ref, f'{docs_url}/tag/{ref}')] for ref in versions],
 }
