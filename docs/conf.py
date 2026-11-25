@@ -29,7 +29,7 @@ myst_heading_anchors = 3
 
 # -- API reference: doxygen XML read by Breathe -------------------------------
 
-doxygen = shutil.which('doxygen')
+doxygen = shutil.which(os.environ.get('DOXYGEN', 'doxygen'))
 if doxygen:
     os.makedirs(os.path.join(here, '_build', 'doxygen'), exist_ok = True)
     subprocess.run([doxygen, 'Doxyfile'], cwd = here, check = True)

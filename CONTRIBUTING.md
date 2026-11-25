@@ -50,10 +50,11 @@ pre-commit run --all-files
 ## Documentation
 
 The documentation in `docs/` is built with Sphinx. The API reference is generated from the
-headers and needs doxygen:
+headers and needs doxygen; if it is not on your `PATH`, point `DOXYGEN` to it:
 
 ```sh
 sphinx-build docs docs/_build
+DOXYGEN=/path/to/doxygen sphinx-build docs docs/_build
 ```
 
 ## Licensing

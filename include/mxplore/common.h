@@ -28,7 +28,7 @@ typedef enum mxp_status {
 } mxp_status;
 
 /// Exception flags, ORed into the caller's flags word.
-enum {
+enum mxp_flag {
   MXP_FLAG_INEXACT = 1u << 0,
   MXP_FLAG_UNDERFLOW = 1u << 1,
   MXP_FLAG_OVERFLOW = 1u << 2,
