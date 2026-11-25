@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
 #
 # SPDX-License-Identifier: Apache-2.0
-"""Dot-product vectors from the MXCore Python golden model (PyGolden); see docs/validation.md."""
+"""Dot-product vectors from the MXCore Python golden model (PyGolden)."""
 
 import argparse
 import collections

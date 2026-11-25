@@ -1,65 +1,54 @@
-# Getting Started
+# Quickstart
 
 ## Requirements
 
 - CMake 3.16 or newer
-- A C99 compiler and a C++17 compiler (tested with GCC 8.5, GCC 14 and Clang 17)
-- Optional: MPFR and GMP, for the MPFR cross-check test
+- C99 and C++17 compilers
+- MPFR and GMP for the optional cross-check test
 
-## Build and test
+## Build and run an example
+
+Run these commands from the repository root:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ctest --test-dir build --output-on-failure
+./build/examples/quantize
 ```
 
-| CMake option | Default | Meaning |
-|---|---|---|
-| `MXPLORE_BUILD_TESTS` | on at top level | build the tests |
-| `MXPLORE_BUILD_EXAMPLES` | on at top level | build the examples |
-| `MXPLORE_BUILD_MODELS` | on | build the hardware models (`mxplore::models`) |
-| `MXPLORE_WITH_MPFR` | on | build the MPFR cross-check test if MPFR is found |
-| `MXPLORE_WARNINGS_AS_ERRORS` | off | treat compiler warnings as errors |
+`quantize` converts a block to MXFP4 and MXINT8 and prints the scale and element codes.
 
-## Use it in a project
+## Add MXplore to a CMake project
 
-Add MXplore as a subdirectory, or install it and use `find_package`:
+If you have an MXplore checkout in your project, add it as a subdirectory:
 
 ```cmake
-add_subdirectory(mxplore)                 # or: find_package(mxplore REQUIRED)
+add_subdirectory(mxplore)
 target_link_libraries(app PRIVATE mxplore::mxplore)
-target_link_libraries(app PRIVATE mxplore::models)   # hardware models, subdirectory builds only
 ```
 
-The C API is declared in `mxplore/mxplore.h`, and each hardware model has its own header, such as
-`mxcore/mxcore.h`.
+For an installed copy, use `find_package(mxplore REQUIRED)` in place of `add_subdirectory`.
+Include `mxplore/mxplore.h` in your C or C++ code. If you need the [hardware models](models.md),
+use a subdirectory build and also link `mxplore::models`.
 
-## A first example
+## Build options
 
-Quantize 64 values into MXFP4 and compute their exact dot product in binary32:
+| CMake option | Default | Purpose |
+|---|---|---|
+| `MXPLORE_BUILD_TESTS` | On for standalone builds | Build tests |
+| `MXPLORE_BUILD_EXAMPLES` | On for standalone builds | Build examples |
+| `MXPLORE_BUILD_MODELS` | On | Build the hardware models |
+| `MXPLORE_WITH_MPFR` | On | Enable the cross-check test if MPFR and GMP are available |
+| `MXPLORE_WARNINGS_AS_ERRORS` | Off | Treat compiler warnings as errors |
 
-```c
-#include "mxplore/mxplore.h"
+## Examples
 
-const mxp_block_format bf = mxp_bfmt_ocp_mxfp4_e2m1();  /* E2M1 elements, E8M0 scales, k = 32 */
-const mxp_quant_cfg cfg = mxp_quant_cfg_ocp();         /* OCP scale rule, nearest-even with saturation */
-float x[64];                                            /* ... fill ... */
-uint8_t elems[32], scales[2];
-uint32_t flags = 0;
-mxp_quantize_f32(&bf, &cfg, x, 64, elems, sizeof elems, scales, sizeof scales, &flags);
+The `examples/` directory contains these programs:
 
-const mxp_mx_operand a = {&bf, elems, scales};
-const mxp_format f32 = mxp_fmt_binary32();
-uint64_t c;                                             /* binary32 bit pattern */
-mxp_dot_exact(&a, &a, 64, NULL, 0, &f32, mxp_rounding_ieee(), &c, &flags);
-```
-
-The `examples/` directory holds complete programs:
-
-| Example | Shows |
+| Example | What it shows |
 |---|---|
-| `quantize.c` | block quantization and dequantization |
-| `dot_tiers.c` | the same dot product at each tier |
-| `custom_formats.c` | non-OCP element and scale formats |
-| `accelerator_tile.cpp` | a simulator-style tile computation on encoded operands in memory |
+| `quantize.c` | Quantize and dequantize a block |
+| `dot_tiers.c` | Compare an exact dot product with different accumulation settings |
+| `custom_formats.c` | Define custom element and scale formats |
+| `accelerator_tile.cpp` | Compute a tile from packed operands in memory |

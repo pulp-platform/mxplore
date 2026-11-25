@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 ETH Zurich and University of Bologna
 #
 # SPDX-License-Identifier: Apache-2.0
-"""Golden vectors from ml_dtypes, gfloat and exact rationals; see docs/validation.md."""
+"""Golden vectors from ml_dtypes, gfloat and exact rationals."""
 
 import random
 import struct

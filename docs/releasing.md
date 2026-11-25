@@ -1,7 +1,6 @@
-# Release Guide
+# Release guide
 
-This guide explains how to prepare and publish an MXplore release. Development happens on
-`devel`; `main` holds releases, each tagged `vX.Y.Z`.
+Prepare releases on `devel`. Merge them into `main` and tag them `vX.Y.Z`.
 
 1. **Update the changelog.** In `CHANGELOG.md`, rename the `Unreleased` section to the new version
    and add the release date.

@@ -20,12 +20,12 @@ typedef struct mxp_mx_operand {
   const uint8_t* scales;
 } mxp_mx_operand;
 
-/// Tier 1: the exact sum of all products and the addend, rounded once.
+/// Computes the exact sum of all products and an optional addend, then rounds once.
 mxp_status mxp_dot_exact(const mxp_mx_operand* a, const mxp_mx_operand* b, size_t n, const mxp_format* addend_fmt,
                          uint64_t addend_code, const mxp_format* out_fmt, mxp_rounding rounding, uint64_t* out_code,
                          uint32_t* flags);
 
-/// Tier-2 datapath; zero-initialize it, then set fields: zero values keep the exact behaviour.
+/// Datapath settings for the accumulator, product groups, and optional group rounding.
 typedef struct mxp_datapath {
   mxp_format acc;
   mxp_rounding acc_rounding;
@@ -36,7 +36,7 @@ typedef struct mxp_datapath {
   mxp_rounding group_rounding;
 } mxp_datapath;
 
-/// Tier 2: per group, acc = round(acc + g) with g the exact group sum, rounded into group_fmt if round_groups.
+/// Sums each product group, optionally rounds it, then adds it to the accumulator with rounding.
 mxp_status mxp_dot_datapath(const mxp_datapath* dp, const mxp_mx_operand* a, const mxp_mx_operand* b, size_t n,
                             uint64_t acc_in, uint64_t* acc_out, uint32_t* flags);
 

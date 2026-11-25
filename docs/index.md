@@ -1,29 +1,18 @@
-# MXplore Documentation
+# MXplore documentation
 
-```{image} _static/mxplore-logo.png
-:alt: MXplore
-:width: 420px
-```
+MXplore is a C library for bit-accurate microscaling (MX) arithmetic. It supports OCP MX and OFP8
+presets, custom formats, and models of specific accelerators.
 
-MXplore is a C library for bit-accurate emulation of microscaling (MX) number formats and
-arithmetic. It serves as a golden model for RTL verification, as the arithmetic engine of virtual
-platforms such as GVSoC, and for numerical design-space exploration.
-
-Every operation computes the exact result and rounds it once, with an explicitly specified
-rounding. No host floating-point arithmetic is involved. Formats are fully configurable: the OCP
-MX and OFP8 formats are presets, not limits.
-
-MXplore is developed as part of the PULP project, a joint effort between ETH Zurich and the
-University of Bologna.
+Start with the [quickstart](getting_started.md) to build the library and run an example. See
+[Formats and arithmetic](concepts.md#dot-products) to choose a dot-product implementation, or
+check [Hardware models](models.md) for a specific accelerator.
 
 ```{toctree}
-:maxdepth: 2
-:caption: Contents
+:maxdepth: 1
 
 getting_started
 concepts
 models
-validation
 api
 contributing
 releasing

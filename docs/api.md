@@ -1,8 +1,8 @@
-# API Reference
+# API reference
 
-The library API is declared in `mxplore/mxplore.h`, which includes the headers below. Every
-function that can fail returns an `mxp_status`, and operations that round OR their exception
-flags into an optional `flags` word.
+Include `mxplore/mxplore.h` for the core API. Hardware models have separate headers.
+Functions that can fail return `mxp_status`. To collect exception flags across calls, initialize
+a `uint32_t` to zero and pass its address as `flags`. Pass `NULL` to skip collecting flags.
 
 ## Common definitions
 

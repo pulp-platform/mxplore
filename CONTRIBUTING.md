@@ -1,16 +1,14 @@
-# Contribution Guide
+# Contributing
 
-We encourage submitting issues and pull requests against the `devel` branch.
+## Open a pull request
 
-## Overview
-
-- New features are accepted only through pull requests against `devel`. Please rebase your work
-  on `devel` before you submit it.
-- We encourage early draft pull requests, labelled "DRAFT:", to keep development transparent.
+- Rebase your work on `devel` and open your pull request against that branch.
+- Open a draft pull request with a `DRAFT:` title prefix if you want early feedback.
 - If a pull request addresses an issue, reference it in the description.
-- A bug fix comes with a regression test for the case it fixes.
-- A new hardware model follows the rules in [Hardware Models](docs/models.md): semantics from the
-  RTL, a page with the validation record, zero mismatches, and RTL vectors in `tests/data/`.
+- Include a regression test for bug fixes.
+- For a new [hardware model](docs/models.md), use the RTL or a written datapath specification.
+  Document the RTL revision, supported behavior, and testbench. Check that the model matches the
+  RTL vectors within that scope and add the vectors to `tests/data/` for regression testing.
 
 ## Changelog
 
@@ -27,12 +25,11 @@ Changed, Fixed or Removed, and its title and link to the list of pull requests:
 - MXCore hardware model, validated against RTL simulation
 ```
 
-## Style guide
+## Formatting and checks
 
-We use [pre-commit](https://pre-commit.com) to keep the style consistent: `clang-format` (Google
-style, 120 columns) for C and C++, `yapf` and `isort` for Python, `shfmt` for shell scripts and
-`yamllint` for YAML. Comments are at most one line and only where needed. Every public API
-declaration has a one-line `///` doc comment, which the API reference shows.
+The [pre-commit](https://pre-commit.com) hooks format C and C++ with `clang-format` (Google style,
+120 columns), Python with `yapf` and `isort`, and shell scripts with `shfmt`. They check YAML
+with `yamllint`. Keep comments to one line and add a `///` comment to each public API declaration.
 
 Install the tools and the git hook, which runs before each push:
 
@@ -49,13 +46,13 @@ pre-commit run --all-files
 
 ## Documentation
 
-The documentation in `docs/` is built with Sphinx. The API reference is generated from the
-headers and needs doxygen; if it is not on your `PATH`, point `DOXYGEN` to it:
+Install Doxygen to generate the API reference, then build the HTML with Sphinx:
 
 ```sh
 sphinx-build docs docs/_build
-DOXYGEN=/path/to/doxygen sphinx-build docs docs/_build
 ```
+
+Open `docs/_build/index.html`. If Doxygen is outside your `PATH`, set `DOXYGEN` to its executable.
 
 ## Licensing
 
