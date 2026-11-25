@@ -17,8 +17,8 @@ The models build as the `mxplore_models` library (`mxplore::models`; CMake optio
 |---|---|---|
 | [`mxdotp/`](mxdotp/VALIDATION.md) | cvfpu MXDOTP (`pulp` `35cb37e`): FP8, FP6, FP4 and INT8 elements, FP32 or BF16 accumulator, six rounding modes | matches RTL simulation in results and flags |
 | [`manta/`](manta/VALIDATION.md) | MANTA MXINT8 matrix-multiply accelerator (`0e804cb`): INT8 blocks, FP32 accumulation, BF16 or MXINT8 output | matches RTL simulation in every output |
+| [`mxcore/`](mxcore/VALIDATION.md) | MXCore (`gwaihir` `955ba9d`): MXDOTP with 32 FP8 or 64 FP4 elements on an FP32 accumulator in six rounding modes; MXFP8, MXFP4 and BF16 output stage | matches RTL simulation of the dot-product unit and the output stage |
 
 | Candidate | Public source | Status |
 |---|---|---|
-| MXCore | RTL + Python golden model | tier 2 reproduces the golden model except one zero-sign case, which is the MXDOTP shortcut ([validation](../docs/validation.md#mxcore-golden-model)); needs RTL vectors and a new output-scale kind |
 | ExSdotp (cvfpu) | RTL + paper | feasible; would replace GVSoC's chained `vfdotpex` emulation |

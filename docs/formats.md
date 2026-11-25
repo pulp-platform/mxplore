@@ -91,8 +91,8 @@ significand bits.
 
 ## Not expressible yet
 
-- **Exponent-only scales with a two's-complement exponent byte**, such as the MXCore output
-  quantizer.
+- **Exponent-only scales with a two's-complement exponent byte**, such as MXCore's first output
+  quantizer (`edf45a6`; E8M0 since `b585dca`).
 - **P3109-style formats** with both a NaN at `0x80` and Inf at the maximum codes.
 - **Formats with a zero code but no subnormals.** Hardware flush-to-zero belongs to the arithmetic
   policy instead.

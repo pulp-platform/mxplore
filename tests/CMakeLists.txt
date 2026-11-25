@@ -21,6 +21,8 @@ if(MXPLORE_BUILD_MODELS)
   target_link_libraries(test_mxdotp PRIVATE mxplore::models)
   mxplore_add_test(test_manta)
   target_link_libraries(test_manta PRIVATE mxplore::models)
+  mxplore_add_test(test_mxcore)
+  target_link_libraries(test_mxcore PRIVATE mxplore::models)
 endif()
 
 if(NOT MSVC)

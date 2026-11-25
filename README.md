@@ -61,20 +61,22 @@ operands held in memory.
   - dequantization;
   - the tier-1 exact dot product and the tier-2 datapath, including per-group rounding and
     denormals-are-zero;
-  - hardware models of cvfpu MXDOTP ([models/mxdotp](models/mxdotp/VALIDATION.md)) and of the MANTA MXINT8
-    accelerator ([models/manta](models/manta/VALIDATION.md)).
+  - hardware models of cvfpu MXDOTP ([models/mxdotp](models/mxdotp/VALIDATION.md)), the MANTA MXINT8
+    accelerator ([models/manta](models/manta/VALIDATION.md)) and the MXCore accelerator
+    ([models/mxcore](models/mxcore/VALIDATION.md)).
 - **Verified:**
   - 94M exhaustive oracle checks over 900 formats;
   - host FPU and `_Float16` cross-checks;
   - MPFR cross-checks;
   - golden vectors from ml_dtypes, gfloat and exact rationals;
   - tier 2 reproduces the MXCore Python golden model (PyGolden), except for one zero-sign case;
-  - the MXDOTP and MANTA models match RTL simulation in every result (MXDOTP also in every flag);
+  - the MXDOTP, MANTA and MXCore models match RTL simulation in every result (MXDOTP also in every
+    flag);
   - sanitizer-clean on GCC 8/14 and Clang 17.
 
   See [docs/validation.md](docs/validation.md).
 - **Not yet:**
-  - more hardware models (MXCore needs RTL vectors);
+  - more hardware models;
   - alignment, truncation and fixed-point accumulator parameters;
   - a GVSoC component;
   - a C++ convenience layer.

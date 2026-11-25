@@ -21,9 +21,10 @@ algorithm, and wherever possible also in implementation and language.
 | OCP / OFP8 spec tables (`test_format`, `test_block`) | hand-transcribed known answers | format tables, conversion rules, scale rules |
 | RTL simulation of cvfpu MXDOTP (`models/mxdotp/rtl`, `tests/data/mxdotp_rtl.txt`) | the hardware itself (`pulp` `35cb37e`) in Questa 2023.4; MXplore only generates the inputs and checks the outputs | `models/mxdotp`: 10,000,000 operations over all source formats, both accumulators and six rounding modes, 0 mismatches in results and flags; 4,000 vectors kept for regression ([details](../models/mxdotp/VALIDATION.md)) |
 | RTL simulation of MANTA (`tests/data/manta_rtl.txt`) | the hardware itself (`0e804cb`) on its designer's HWPE testbench in Questa 2023.4; the testbench is internal | `models/manta`: 41,472 BF16 outputs, 672 MXINT8 matmul blocks and 240 quantize-only blocks, 0 mismatches; 149 outputs and the 240 blocks kept for regression ([details](../models/manta/VALIDATION.md)) |
+| RTL simulation of MXCore (`models/mxcore/rtl`, `tests/data/mxcore_rtl.txt`) | the hardware itself (`gwaihir` `955ba9d`, with cvfpu `e49def0`) in Questa 2023.4; MXplore only generates the inputs and checks the outputs | `models/mxcore`: 10,000,000 dot-product operations and 1,000,000 output blocks, 0 mismatches; 2,000 operations and 300 blocks kept for regression ([details](../models/mxcore/VALIDATION.md)) |
 | MXCore PyGolden (`tests/data/dot_mxcore_pygolden.txt`) | the MXCore team's bit-level Python model (fixed-point window anchored at 2^-34, self-checked against mpmath), pulp-platform/MXCore `gwaihir` `e8cf4ba`; different algorithm and implementation | 617 GEMM dot products: E5M2/E4M3/E3M2/E2M3/E2M1/INT8 × binary32/bfloat16 accumulators × hardware vector sizes 8/16/32, reproduced by tier 2 (see [below](#mxcore-golden-model)) |
 
-## Results (2026-11-20)
+## Results (2026-11-24)
 
 | Test | Checks | Result |
 |---|---|---|
@@ -34,6 +35,7 @@ algorithm, and wherever possible also in implementation and language.
 | `test_golden` | 44,995 | pass |
 | `test_mxdotp` | 12,012 (4,000 RTL vectors) | pass |
 | `test_manta` | 7,068,473 (149 RTL outputs, 240 RTL blocks, 200,000 random blocks against the OCP quantizer) | pass |
+| `test_mxcore` | 28,978 (2,000 RTL operations, 300 RTL blocks, 51 PyGolden dot products) | pass |
 | `test_block`, `test_format` | about 3,500 | pass |
 | `examples/*` | run as tests | pass |
 
@@ -75,6 +77,14 @@ The MXDOTP RTL check needs Questa, CMake, a C++ compiler and network access to c
 models/mxdotp/rtl/run.sh 1 1000000
 ```
 
+The MXCore RTL checks also clone MXCore and hwpe-stream; see
+[models/mxcore/VALIDATION.md](../models/mxcore/VALIDATION.md):
+
+```sh
+models/mxcore/rtl/run.sh 1 1000000
+models/mxcore/rtl/run_quant.sh 1 200000
+```
+
 ## MXCore golden model
 
 On 2026-11-17, PyGolden's `mxcore_gemm` was run once on 60,707 dot products
@@ -107,7 +117,8 @@ shipped. The 617 vectors in `tests/data` are the reproducible regression subset.
   - MXplore raises `UNDERFLOW` in every divergent case. `test_golden` accepts only that case.
 
 This shows that tier 2 reproduces the MXCore *golden model*. It is not evidence about the RTL.
-A tier-3 MXCore model still needs RTL-simulation vectors and a signed-zero/bypass option.
+The RTL-validated [models/mxcore](../models/mxcore/VALIDATION.md) also reproduces the 51 of these
+vectors that use MXCore's hardware configuration (VS 32, FP32 accumulator).
 
 ## Differential testing against RTL (Phase 3)
 
@@ -131,7 +142,7 @@ tolerance.
 
 ## Not yet validated
 
-- **Hardware equivalence of any accelerator.** No tier-3 model exists yet. Agreement with MXCore
-  PyGolden does not establish agreement with the MXCore RTL.
+- **Hardware beyond the documented scopes.** Each tier-3 model matches RTL simulation only within
+  the scope of its `VALIDATION.md`. For example, no accelerator-level MXCore testbench was run.
 - **Big-endian hosts and MSVC builds.** Untested; the code does not depend on byte order, because
   packing is defined bitwise.

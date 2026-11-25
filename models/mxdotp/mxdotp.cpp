@@ -1,10 +1,11 @@
 // Copyright 2026 ETH Zurich and University of Bologna.
 // SPDX-License-Identifier: Apache-2.0
-#include "mxdotp/mxdotp.h"
+#include "mxdotp/mxdotp_core.hpp"
 
 namespace {
 
 constexpr size_t kMaxElems = 16;
+constexpr size_t kMaxBytes = 64;
 constexpr int kAboveWindow = 70;
 constexpr int kBelowWindow = -24;
 
@@ -77,19 +78,14 @@ extern "C" mxp_format mxp_mxdotp_elem_format(mxp_mxdotp_src src) {
   }
 }
 
-extern "C" mxp_status mxp_mxdotp(mxp_mxdotp_src src, mxp_mxdotp_dst dst, mxp_round_mode mode,
-                                 const uint32_t* a, const uint32_t* b, size_t n, uint8_t scale_a,
-                                 uint8_t scale_b, uint32_t acc, uint32_t* result, uint32_t* flags) {
-  if (!a || !b || !result) return MXP_ERR_NULL;
-  if (src > MXP_MXDOTP_INT8 || dst > MXP_MXDOTP_BF16 || mode > MXP_RND_ODD || n == 0 || n > kMaxElems) {
-    return MXP_ERR_INVALID;
-  }
-  const bool bf16 = dst == MXP_MXDOTP_BF16;
+mxp_status mxp_models::mxdotp_compute(mxp_mxdotp_src src, bool bf16, mxp_round_mode mode, const uint32_t* a,
+                                      const uint32_t* b, size_t n, int above_window, uint8_t scale_a,
+                                      uint8_t scale_b, uint32_t acc, uint32_t* result, uint32_t* flags) {
   const uint32_t acc_code = bf16 ? acc & 0xFFFFu : acc;
   const mxp_format ef = mxp_mxdotp_elem_format(src);
   const unsigned w = mxp_format_width(&ef);
   const mxp_block_format bf{ef, mxp_fmt_ocp_e8m0(), static_cast<uint32_t>(n)};
-  uint8_t pa[kMaxElems] = {}, pb[kMaxElems] = {};
+  uint8_t pa[kMaxBytes] = {}, pb[kMaxBytes] = {};
   mxp_status st = mxp_pack(w, a, n, pa, sizeof pa);
   if (st == MXP_OK) st = mxp_pack(w, b, n, pb, sizeof pb);
   if (st != MXP_OK) return st;
@@ -103,7 +99,7 @@ extern "C" mxp_status mxp_mxdotp(mxp_mxdotp_src src, mxp_mxdotp_dst dst, mxp_rou
   if (st != MXP_OK) return st;
   const bool sop_zero = (sop << 1) == 0;
   const int shift = d.exp - scale_a - scale_b + 138;
-  if (shift > kAboveWindow || (shift < kBelowWindow && sop_zero)) {
+  if (shift > above_window || (shift < kBelowWindow && sop_zero)) {
     *result = acc_code;
     if (flags) *flags = sop_zero ? 0u : static_cast<uint32_t>(MXP_FLAG_INEXACT);
     return MXP_OK;
@@ -123,4 +119,15 @@ extern "C" mxp_status mxp_mxdotp(mxp_mxdotp_src src, mxp_mxdotp_dst dst, mxp_rou
   *result = static_cast<uint32_t>(out);
   if (flags) *flags = fl;
   return MXP_OK;
+}
+
+extern "C" mxp_status mxp_mxdotp(mxp_mxdotp_src src, mxp_mxdotp_dst dst, mxp_round_mode mode,
+                                 const uint32_t* a, const uint32_t* b, size_t n, uint8_t scale_a,
+                                 uint8_t scale_b, uint32_t acc, uint32_t* result, uint32_t* flags) {
+  if (!a || !b || !result) return MXP_ERR_NULL;
+  if (src > MXP_MXDOTP_INT8 || dst > MXP_MXDOTP_BF16 || mode > MXP_RND_ODD || n == 0 || n > kMaxElems) {
+    return MXP_ERR_INVALID;
+  }
+  return mxp_models::mxdotp_compute(src, dst == MXP_MXDOTP_BF16, mode, a, b, n, kAboveWindow, scale_a, scale_b, acc,
+                                    result, flags);
 }
