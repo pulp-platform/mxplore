@@ -59,7 +59,8 @@ Open `docs/_build/index.html`. If Doxygen is outside your `PATH`, set `DOXYGEN` 
 
 ## Licensing
 
-Contributions are accepted only under the Apache License 2.0. Every file needs SPDX license
-headers (`SPDX-FileCopyrightText` and `SPDX-License-Identifier`). Files that cannot carry a header,
-such as Markdown pages, test data and images, are covered by `REUSE.toml`. The
-[reuse tool](https://github.com/fsfe/reuse-tool) checks this, and `reuse annotate` adds headers.
+Contributions are accepted only under the Apache License 2.0. Every file starts with the license
+header of the existing sources: a copyright line, the Apache License 2.0 notice and an
+`SPDX-License-Identifier` line. Files that cannot carry a header, such as Markdown pages, test data
+and images, are covered by `REUSE.toml`. The [reuse tool](https://github.com/fsfe/reuse-tool)
+checks this.
