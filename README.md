@@ -30,8 +30,10 @@ See the [quickstart](docs/getting_started.md) for requirements and CMake integra
 
 ## Documentation
 
-Browse the [documentation](docs/index.md) for format and arithmetic behavior and supported
-hardware configurations. To build the HTML locally, install Doxygen and use Python 3.11 or newer:
+Browse the [documentation](https://pulp-platform.github.io/mxplore/) for format and arithmetic
+behavior, supported hardware configurations, and the C API reference. Its version menu switches
+between `main`, `devel`, and each release. To build the HTML locally, install Doxygen and use
+Python 3.11 or newer:
 
 ```sh
 python3.11 -m venv .venv
